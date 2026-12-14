@@ -67,9 +67,6 @@ select {
 .issue-popup-meta {
     @apply flex items-center gap-2 flex-wrap pr-6;
 }
-.issue-popup-ref {
-    @apply text-xs font-mono text-gray-500;
-}
 .issue-popup-state {
     @apply text-xs font-medium rounded-full px-2 py-0.5;
 }

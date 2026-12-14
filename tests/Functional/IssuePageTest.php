@@ -18,7 +18,7 @@ final class IssuePageTest extends AppWebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Piste coupée');
-        self::assertSelectorTextContains('.issue-reference', $issue->getReference());
+        self::assertSelectorTextContains('.issue-date', 'signalée le');
         self::assertSelectorTextContains('.issue-category', 'Chantiers');
         self::assertSelectorTextContains('.issue-state', 'En cours de traitement');
         self::assertSelectorTextContains('.issue-address', '1 cours Victor Hugo');
@@ -31,6 +31,21 @@ final class IssuePageTest extends AppWebTestCase
         self::assertStringNotContainsString('jeanne@example.com', $html);
         self::assertStringNotContainsString('0601020304', $html);
         self::assertStringNotContainsString('Paul Modo', $html);
+    }
+
+    public function testReferenceIsNotDisplayed(): void
+    {
+        $issue = $this->createIssue();
+        $this->em->persist(new Photo($issue, 'abc.png'));
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/cyclofiche/'.$issue->getReference());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.issue-reference');
+        self::assertStringNotContainsString($issue->getReference(), $crawler->filter('title')->text());
+        self::assertStringNotContainsString($issue->getReference(), $crawler->filter('body')->text());
+        self::assertStringNotContainsString($issue->getReference(), (string) $crawler->filter('img[alt^="Photo"]')->attr('alt'));
     }
 
     public function testUnknownReferenceIsNotFound(): void

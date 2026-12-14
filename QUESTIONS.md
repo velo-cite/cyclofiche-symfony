@@ -163,3 +163,11 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - L'ancien bouton « Tutoriel » (inactif) est remplacé par « Comment ça marche ? », une aide courte rédigée par mes
   soins. ➜ Texte à relire / compléter par Vélo-Cité.
 
+
+## Référence des fiches
+
+- La référence (F-AAAA-MM-NN) n'est plus affichée dans l'application des cyclistes (popup, page de la fiche,
+  « Mes cyclofiches », alerte de doublon, notifications) : la fiche est nommée par son titre, sinon sa catégorie.
+- Elle reste : dans le back-office (modération), dans les emails, dans la réponse de l'API et **dans l'adresse
+  de la page publique** `/cyclofiche/F-AAAA-MM-NN`. ➜ Faut-il aussi la retirer des emails et de l'URL
+  (ex : `/cyclofiche/{id}` ou un identifiant opaque) ?

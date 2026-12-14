@@ -1,6 +1,7 @@
 import maplibregl from '../../vendor/maplibre-gl/maplibre-gl.index.js';
 import { carouselHtml, initCarousels } from '../ui/carousel.js';
 import { parseLocation } from './location.js';
+import { issueLabel } from '../issueLabel.js';
 // import Point from './point.js'
 
 /**
@@ -66,7 +67,7 @@ export class MapManager {
 
     openIssuePopup(issue, lngLat) {
         const category = issue.category?.libelle;
-        const title = issue.title || category || 'Cyclofiche';
+        const title = issueLabel(issue);
         const address = [issue.address, issue.city].map(v => (v ?? '').trim()).filter(Boolean).join(', ');
         const votes = issue.voteCount ?? 0;
         const tone = ['resolved'].includes(issue.state) ? 'resolved'
@@ -74,10 +75,9 @@ export class MapManager {
 
         const popupContent = `
             <article class="issue-popup-card">
-                ${issue.photos?.length ? carouselHtml(issue.photos, { alt: `Photo de la cyclofiche ${issue.reference ?? ''}`, height: 'h-32', link: false }) : ''}
+                ${issue.photos?.length ? carouselHtml(issue.photos, { alt: `Photo de la cyclofiche « ${title} »`, height: 'h-32', link: false }) : ''}
                 <div class="issue-popup-body">
                     <div class="issue-popup-meta">
-                        <span class="issue-popup-ref">${escapeHtml(issue.reference ?? '')}</span>
                         <span class="issue-popup-state issue-popup-state--${tone}">${escapeHtml(issue.stateLabel ?? issue.state)}</span>
                     </div>
                     <h3 class="issue-popup-title">${escapeHtml(title)}</h3>

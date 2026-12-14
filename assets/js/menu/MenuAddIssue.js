@@ -7,6 +7,7 @@ import StepIssueType from "../stepAddIssue/StepIssueType.js";
 import StepDescription from "../stepAddIssue/StepDescription.js";
 import StepPhoto from "../stepAddIssue/StepPhoto.js";
 import { SheetHeader } from "../ui/SheetHeader.js";
+import { issueLabel } from "../issueLabel.js";
 
 class MenuAddIssue {
     /**
@@ -106,7 +107,7 @@ class MenuAddIssue {
             return true;
         }
         const list = nearby
-            .map(i => `• ${i.reference} — ${i.category ?? ''} (${i.distance} m) : ${i.title || i.description || ''}`)
+            .map(i => `• ${issueLabel(i)} (${i.distance} m)${i.description ? ' : ' + i.description : ''}`)
             .join('\n');
 
         return window.confirm(

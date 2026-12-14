@@ -6,7 +6,7 @@
     <link rel="manifest" href="{{ path('app_pwa_manifest') }}"/>
     <meta name="theme-color" content="#00aeef">
     {% set title = issue.title ?: issue.category.libelle|default('Cyclofiche') %}
-    <title>{{ issue.reference }} — {{ title }} · Cyclofiche Vélo-Cité</title>
+    <title>{{ title }} · Cyclofiche Vélo-Cité</title>
     <meta name="description" content="{{ issue.description|slice(0, 160) }}">
     <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
     {{ importmap('issue-page') }}
@@ -23,10 +23,7 @@
 
 <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
     <section class="bg-white rounded-lg shadow p-5">
-        <p class="text-sm text-gray-500">
-            <span class="issue-reference font-mono">{{ issue.reference }}</span>
-            · signalée le {{ issue.createdAt|date('d/m/Y') }}
-        </p>
+        <p class="issue-date text-sm text-gray-500">signalée le {{ issue.createdAt|date('d/m/Y') }}</p>
         <h1 class="text-2xl font-bold mt-1">{{ title }}</h1>
         <div class="flex flex-wrap gap-2 mt-3">
             <span class="issue-category text-sm bg-sky-100 text-sky-800 rounded-full px-3 py-1">{{ issue.category.libelle|default('Sans catégorie') }}</span>
@@ -66,7 +63,7 @@
         <section class="bg-white rounded-lg shadow p-5">
             <h2 class="text-lg font-semibold mb-2">Photos{% if issue.photos|length > 1 %} <span class="text-sm font-normal text-gray-500">({{ issue.photos|length }})</span>{% endif %}</h2>
             <div class="issue-photos">
-                {% include '_partials/carousel.html.twig' with {photos: issue.photos, alt: 'Photo de la cyclofiche ' ~ issue.reference, height: 'h-64 sm:h-96'} only %}
+                {% include '_partials/carousel.html.twig' with {photos: issue.photos, alt: 'Photo de la cyclofiche « ' ~ title ~ ' »', height: 'h-64 sm:h-96'} only %}
             </div>
         </section>
     {% endif %}

@@ -1,4 +1,5 @@
 import singletonFlashBag from "../form/flashbag.js";
+import { issueLabel } from "../issueLabel.js";
 
 const STORAGE_KEY = 'cyclofiche-known-states';
 const CHECK_INTERVAL = 5 * 60 * 1000;
@@ -66,7 +67,7 @@ export class UpdateNotifier {
     }
 
     async notify(issue) {
-        const title = `Cyclofiche ${issue.reference ?? ''} mise à jour`;
+        const title = `Cyclofiche « ${issueLabel(issue)} » mise à jour`;
         const body = `Nouveau statut : ${issue.stateLabel}`;
 
         if (UpdateNotifier.isEnabled()) {

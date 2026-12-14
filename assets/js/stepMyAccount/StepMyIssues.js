@@ -2,6 +2,7 @@ import singletonFlashBag from "../form/flashbag.js";
 import LoaderManager from "../LoaderManager.js";
 import { escapeHtml } from "../map/MapManager.js";
 import { UpdateNotifier } from "../pwa/UpdateNotifier.js";
+import { issueLabel } from "../issueLabel.js";
 
 export const FINAL_STATES = ['refused', 'intervention_refused', 'resolved'];
 
@@ -102,7 +103,7 @@ class StepMyIssues {
             return `
                 <details class="bg-white text-gray-800 rounded-lg p-3" data-issue-id="${issue.id}">
                     <summary class="cursor-pointer">
-                        <strong>${escapeHtml(issue.reference)}</strong> — ${escapeHtml(issue.category?.libelle ?? '')}<br>
+                        <strong>${escapeHtml(issueLabel(issue))}</strong>${issue.title && issue.category?.libelle ? ` — ${escapeHtml(issue.category.libelle)}` : ''}<br>
                         <span class="text-sm">${escapeHtml(issue.stateLabel)}</span>
                         ${this.waitingText(issue)}
                     </summary>
