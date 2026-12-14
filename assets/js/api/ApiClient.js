@@ -91,7 +91,13 @@ export class ApiClient {
         return data;
     }
 
-    async fetchWithAuth(url, options = {}, data = {}) {
+    /**
+     * Requête authentifiée (rafraîchit le token si besoin).
+     * @param {string} url
+     * @param {string} method
+     * @param {object|null} data corps JSON-LD envoyé (null pour un GET)
+     */
+    async fetchWithAuth(url, method = 'GET', data = null) {
         this.loadTokens();
 
         if (!this.accessToken) throw new Error('Pas de token disponible');
@@ -105,13 +111,17 @@ export class ApiClient {
             }
         }
 
-        // Ajout du token dans les headers
-        options = options || {};
-        options.method = 'POST';
-        options.headers = options.headers || {};
-        options.headers['Authorization'] = 'Bearer ' + this.accessToken;
-        options.headers['Content-Type'] = 'application/ld+json';
-        options.body = JSON.stringify(data)
+        const options = {
+            method,
+            headers: {
+                'Authorization': 'Bearer ' + this.accessToken,
+                'Accept': 'application/ld+json',
+            },
+        };
+        if (data !== null) {
+            options.headers['Content-Type'] = 'application/ld+json';
+            options.body = JSON.stringify(data);
+        }
 
         let response = await fetch(url, options);
 
@@ -184,7 +194,7 @@ export class ApiClient {
         let res = null;
 
         if (this.accessToken) {
-            res = await this.fetchWithAuth(`${this.baseUrl}/issues`, null, data)
+            res = await this.fetchWithAuth(`${this.baseUrl}/issues`, 'POST', data)
         } else {
             res = await fetch(`${this.baseUrl}/issues`, {
                 method: 'POST',
@@ -198,6 +208,13 @@ export class ApiClient {
         this.emailUserCrypted = res.emailCrypted;
 
         return res.json();
+    }
+
+    async fetchMyIssues() {
+        const res = await this.fetchWithAuth(`${this.baseUrl}/me/issues`);
+        if (!res.ok) throw new Error('Erreur lors du chargement de vos cyclofiches');
+        const data = await res.json();
+        return data.member || [];
     }
 
     async fetchCategories() {

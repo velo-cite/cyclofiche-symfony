@@ -45,3 +45,10 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
     les communes aux antennes (et aux organisations) pour router les mails ; pour l'instant c'est une liste fixe.
   ➜ Faut-il n'envoyer à l'organisation que si la commune la concerne (Bordeaux Métropole vs Gironde) ?
 - Un email est envoyé par destinataire (pas de liste d'adresses visibles par tous).
+
+## Mes cyclofiches
+
+- « Mes cyclofiches » liste les fiches créées avec le compte **et** celles signalées sans compte avec le même email.
+  ➜ OK ? (cela suppose que l'email du compte a été vérifié ; aujourd'hui un compte non vérifié peut se connecter)
+- Les boutons « Modifier mes infos personnelles » et « Changer de mot de passe » du menu ne font toujours rien
+  (hors TODO du README). ➜ À implémenter ou à masquer ?

@@ -10,6 +10,7 @@ use App\Model\Issue\IssueCreated;
 use App\Model\Issue\IssueStatut;
 use App\Processor\Issue\CreateIssueProcessor;
 use App\Repository\IssueRepository;
+use App\State\MyIssuesProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -26,6 +27,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
     processor: CreateIssueProcessor::class
 )]
 #[GetCollection(normalizationContext: ['groups' => ['issue:read']])]
+#[GetCollection(
+    uriTemplate: '/me/issues',
+    normalizationContext: ['groups' => ['issue:read']],
+    security: "is_granted('ROLE_USER')",
+    provider: MyIssuesProvider::class,
+    name: 'my_issues',
+)]
 // Pas d'opération PUT/PATCH : la modération se fait dans l'admin (workflow "cyclofiche").
 class Issue
 {

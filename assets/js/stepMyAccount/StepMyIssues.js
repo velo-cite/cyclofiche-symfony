@@ -1,0 +1,87 @@
+import singletonFlashBag from "../form/flashbag.js";
+import LoaderManager from "../LoaderManager.js";
+import { escapeHtml } from "../map/MapManager.js";
+
+/**
+ * Liste des cyclofiches de l'utilisateur connecté, avec leur statut et leur historique.
+ */
+class StepMyIssues {
+    /**
+     * @param {ApiClient} api
+     * @param {Function} callbackOnBack
+     */
+    constructor(api, callbackOnBack) {
+        this.api = api;
+        this.callbackOnBack = callbackOnBack;
+
+        this.element = document.createElement("div");
+        this.element.classList.add("step");
+        this.element.innerHTML = `
+            <h2 class="text-xl font-semibold mb-4">Mes cyclofiches</h2>
+            <div id="myIssuesList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+            <button type="button" id="myIssuesBack" class="underline mt-4">Retour</button>
+        `;
+        this.list = this.element.querySelector("#myIssuesList");
+        this.element.querySelector("#myIssuesBack").addEventListener("click", () => {
+            this.hide();
+            this.callbackOnBack();
+        });
+
+        this.flashbag = singletonFlashBag.getInstance();
+        this.loader = new LoaderManager("Chargement de vos cyclofiches...");
+        this.hide();
+    }
+
+    async load() {
+        this.loader.show();
+        try {
+            const issues = await this.api.fetchMyIssues();
+            this.render(issues);
+        } catch (err) {
+            this.flashbag.error(err.message);
+        } finally {
+            this.loader.hide();
+        }
+    }
+
+    render(issues) {
+        if (issues.length === 0) {
+            this.list.innerHTML = `<p>Vous n'avez pas encore signalé de problème.</p>`;
+            return;
+        }
+
+        this.list.innerHTML = issues.map(issue => {
+            const history = (issue.statusChanges || []).map(change => `
+                <li>${new Date(change.changedAt).toLocaleDateString('fr-FR')} : ${escapeHtml(change.toStateLabel)}
+                    ${change.comment ? `<br><em>${escapeHtml(change.comment)}</em>` : ''}</li>
+            `).join('');
+
+            return `
+                <details class="bg-white text-gray-800 rounded-lg p-3">
+                    <summary class="cursor-pointer">
+                        <strong>${escapeHtml(issue.reference)}</strong> — ${escapeHtml(issue.category?.libelle ?? '')}<br>
+                        <span class="text-sm">${escapeHtml(issue.stateLabel)}</span>
+                    </summary>
+                    <p class="text-sm mt-2">${escapeHtml(issue.address ?? '')}, ${escapeHtml(issue.city ?? '')}</p>
+                    <p class="text-sm mt-1">${escapeHtml(issue.description ?? '')}</p>
+                    <ul class="text-sm mt-2 list-disc ml-4">${history}</ul>
+                </details>
+            `;
+        }).join('');
+    }
+
+    getDOM() {
+        return this.element;
+    }
+
+    show() {
+        this.element.classList.remove("hidden");
+        this.load();
+    }
+
+    hide() {
+        this.element.classList.add("hidden");
+    }
+}
+
+export default StepMyIssues;

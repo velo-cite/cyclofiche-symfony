@@ -2,6 +2,7 @@ import StepLoginOrSignIn from "../stepMyAccount/StepLoginOrSignIn.js";
 import singletonFlashBag from "../form/flashbag.js";
 import LoaderManager from "../LoaderManager.js";
 import StepResetPassword from "../stepMyAccount/StepResetPassword.js";
+import StepMyIssues from "../stepMyAccount/StepMyIssues.js";
 
 class MenuMyAccount {
     constructor(api, comeBackToPrincipalMenuCallback) {
@@ -19,6 +20,7 @@ class MenuMyAccount {
         this.menu.id = "menu";
         this.menu.className = "space-y-3";
         this.menu.innerHTML = `
+            <button id="btn-my-issues" class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Mes cyclofiches</button>
             <button class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Modifier mes infos personnelles</button>
             <button class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Changer de mot de passe</button>
             <button id="btn-connexion" class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Connexion / Inscription</button>
@@ -28,6 +30,13 @@ class MenuMyAccount {
 
         this.btnConnexion = this.element.querySelector("#btn-connexion");
         this.btnDeconnexion = this.element.querySelector("#btn-deconnexion");
+        this.btnMyIssues = this.element.querySelector("#btn-my-issues");
+        this.stepMyIssues = new StepMyIssues(this.api, () => this.showMenu());
+        this.element.appendChild(this.stepMyIssues.getDOM());
+        this.btnMyIssues.addEventListener('click', () => {
+            this.hideMenu();
+            this.stepMyIssues.show();
+        });
         this.stepResetPassword = new StepResetPassword(
             this.api,
             () => {
@@ -63,7 +72,9 @@ class MenuMyAccount {
         if (this.api.isLogged()) {
             this.btnConnexion.classList.add("hidden");
             this.btnDeconnexion.classList.remove("hidden");
+            this.btnMyIssues.classList.remove("hidden");
         } else {
+            this.btnMyIssues.classList.add("hidden");
             this.btnDeconnexion.classList.add("hidden");
             this.btnConnexion.classList.remove("hidden");
             this.stepsContainer.appendChild(this.stepLoginOrSignIn.getDOM());
@@ -93,6 +104,7 @@ class MenuMyAccount {
     }
 
     reset() {
+        this.stepMyIssues.hide();
         this.stepResetPassword.hide();
         this.stepResetPassword.reset();
         this.showMenu();
