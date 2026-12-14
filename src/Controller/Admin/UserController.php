@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\IssueRepository;
 use App\Repository\UserRepository;
+use App\Service\AccountDeleter;
 use App\Service\IssueMapPoints;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -56,5 +57,19 @@ final class UserController extends AbstractController
             'issues' => $issues,
             'mapPoints' => $mapPoints->build($issues),
         ]);
+    }
+
+    /**
+     * Suppression d'un compte à la demande de la personne (RGPD) : fiches conservées mais anonymisées.
+     */
+    #[Route('/{id}/delete', name: 'app_admin_user_delete', methods: ['POST'])]
+    public function delete(Request $request, User $user, AccountDeleter $accountDeleter): Response
+    {
+        if ($this->isCsrfTokenValid('delete-user'.$user->getId(), $request->getPayload()->getString('_token'))) {
+            $accountDeleter->delete($user);
+            $this->addFlash('success', 'Compte supprimé : ses cyclofiches sont conservées, sans données personnelles.');
+        }
+
+        return $this->redirectToRoute('app_admin_user_index', [], Response::HTTP_SEE_OTHER);
     }
 }

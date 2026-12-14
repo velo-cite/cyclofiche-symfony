@@ -526,6 +526,19 @@ class Issue
         return $this->creator;
     }
 
+    /**
+     * Suppression du compte (RGPD) : la fiche reste, sans aucune donnée permettant d'identifier le cycliste.
+     */
+    public function anonymize(): void
+    {
+        $this->creator = null;
+        $this->firstname = 'Compte';
+        $this->lastname = 'supprimé';
+        $this->email = '';
+        $this->emailCrypted = '';
+        $this->phone = null;
+    }
+
     public function setCreator(?User $creator): static
     {
         $this->creator = $creator;

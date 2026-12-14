@@ -210,3 +210,12 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Le numéro de fiche est attribué à l'envoi : une fiche jamais confirmée (supprimée au bout de 7 jours, cf.
   purge) laisse un trou dans la numérotation. ➜ Acceptable ? Sinon, numéroter à la confirmation.
 - Le compte de dev paul@velo-cite.org n'est pas vérifié : il ne peut donc plus signaler.
+
+## RGPD : suppression de compte
+
+- « Mon compte › Supprimer mon compte » (mot de passe demandé) et, dans le back-office, « Supprimer le compte »
+  sur la fiche utilisateur (demande reçue par email).
+- Les cyclofiches sont **conservées** (utiles à tous, suivi de la collectivité) mais anonymisées : « Compte
+  supprimé », sans email ni téléphone ; cela vaut aussi pour les fiches envoyées sans compte avec la même
+  adresse. Soutiens, observations de terrain, demandes de mot de passe et jetons de connexion sont supprimés.
+  ➜ Faut-il plutôt supprimer aussi les fiches encore « en attente de traitement » ?

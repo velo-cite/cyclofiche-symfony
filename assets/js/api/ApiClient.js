@@ -295,6 +295,16 @@ export class ApiClient {
         return this.jsonWithAuth('/me/verification-email', 'POST', {});
     }
 
+    /** Suppression du compte (RGPD) ; déconnecte en cas de succès. */
+    async deleteAccount(password) {
+        const res = await this.fetchWithAuth(`${this.baseUrl}/me`, 'DELETE', { password });
+        if (!res.ok) {
+            const body = await res.json().catch(() => ({}));
+            throw new Error(body.error || 'La suppression a échoué');
+        }
+        this.logout();
+    }
+
     async changePassword(currentPassword, newPassword) {
         return this.jsonWithAuth('/me/password', 'POST', { currentPassword, newPassword });
     }

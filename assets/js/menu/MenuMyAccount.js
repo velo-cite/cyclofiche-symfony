@@ -4,6 +4,7 @@ import StepResetPassword from "../stepMyAccount/StepResetPassword.js";
 import StepMyIssues from "../stepMyAccount/StepMyIssues.js";
 import StepMyProfile from "../stepMyAccount/StepMyProfile.js";
 import StepChangePassword from "../stepMyAccount/StepChangePassword.js";
+import StepDeleteAccount from "../stepMyAccount/StepDeleteAccount.js";
 import { SheetHeader } from "../ui/SheetHeader.js";
 
 /**
@@ -37,6 +38,7 @@ class MenuMyAccount {
             <button type="button" id="btn-my-profile" class="sheet-item"><span aria-hidden="true">👤</span> Mes infos personnelles</button>
             <button type="button" id="btn-change-password" class="sheet-item"><span aria-hidden="true">🔑</span> Changer de mot de passe</button>
             <button type="button" id="btn-deconnexion" class="w-full py-2 text-sm underline opacity-90 hover:opacity-100">Se déconnecter</button>
+            <button type="button" id="btn-delete-account" class="w-full py-1 text-xs underline opacity-75 hover:opacity-100">Supprimer mon compte</button>
         `;
         this.element.appendChild(this.menu);
 
@@ -46,6 +48,7 @@ class MenuMyAccount {
         this.stepMyIssues = new StepMyIssues(this.api, backToMenu);
         this.stepMyProfile = new StepMyProfile(this.api, backToMenu);
         this.stepChangePassword = new StepChangePassword(this.api, backToMenu);
+        this.stepDeleteAccount = new StepDeleteAccount(this.api, closeAndReset);
         this.stepResetPassword = new StepResetPassword(this.api, closeAndReset, () => this.showView('login'));
         this.stepLoginOrSignIn = new StepLoginOrSignIn(this.api, this.stepResetPassword, closeAndReset);
 
@@ -54,6 +57,7 @@ class MenuMyAccount {
             issues: [this.stepMyIssues, "Mes cyclofiches", 'menu'],
             profile: [this.stepMyProfile, "Mes infos personnelles", 'menu'],
             password: [this.stepChangePassword, "Mot de passe", 'menu'],
+            delete: [this.stepDeleteAccount, "Supprimer mon compte", 'menu'],
             login: [this.stepLoginOrSignIn, "Connexion / Inscription", null],
             reset: [this.stepResetPassword, "Mot de passe oublié", 'login'],
         };
@@ -69,6 +73,7 @@ class MenuMyAccount {
         this.menu.querySelector("#btn-my-issues").addEventListener('click', () => this.showView('issues'));
         this.menu.querySelector("#btn-my-profile").addEventListener('click', () => this.showView('profile'));
         this.menu.querySelector("#btn-change-password").addEventListener('click', () => this.showView('password'));
+        this.menu.querySelector("#btn-delete-account").addEventListener('click', () => this.showView('delete'));
         this.menu.querySelector("#btn-deconnexion").addEventListener('click', () => {
             this.api.logout();
             this.flashbag.success('Déconnexion réussie');
@@ -122,6 +127,7 @@ class MenuMyAccount {
 
     reset() {
         this.stepChangePassword.reset();
+        this.stepDeleteAccount.reset();
         this.stepResetPassword.reset();
         this.stepLoginOrSignIn.reset();
         this.view = null;

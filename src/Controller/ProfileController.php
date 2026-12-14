@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Model\User\PasswordChanged;
 use App\Model\User\ProfileUpdated;
 use App\Security\EmailVerifier;
+use App\Service\AccountDeleter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -69,6 +70,22 @@ final class ProfileController extends AbstractController
         $emailVerifier->sendAccountConfirmation($user);
 
         return $this->json(['message' => 'Un nouvel email de confirmation vous a été envoyé.']);
+    }
+
+    /**
+     * Suppression du compte (RGPD), après saisie du mot de passe.
+     */
+    #[Route('/api/me', name: 'api_me_delete', methods: ['DELETE'])]
+    public function delete(Request $request, #[CurrentUser] User $user, UserPasswordHasherInterface $hasher, AccountDeleter $accountDeleter): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true) ?: [];
+        if (!$hasher->isPasswordValid($user, (string) ($data['password'] ?? ''))) {
+            return $this->json(['error' => 'Mot de passe incorrect.'], 403);
+        }
+
+        $accountDeleter->delete($user);
+
+        return new JsonResponse(null, 204);
     }
 
     #[Route('/api/me/password', name: 'api_me_password', methods: ['POST'])]
