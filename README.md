@@ -37,7 +37,7 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 ✅ automatiser envoie sur slack
  + lien du message slack dans le canal — fait : nouvelle fiche publiée dans le canal (`SLACK_BOT_TOKEN`, `SLACK_CHANNEL`), changements de statut en fil, lien vers le message dans l'admin
 
-pas de gestion des priorités
+✅ pas de gestion des priorités — respecté : aucun champ priorité ; le nombre de soutiens permet seulement de trier la liste admin
 
 Bo : 
 ✅ filtre par commune et tri par date ou type — fait (+ filtres par type et statut)
