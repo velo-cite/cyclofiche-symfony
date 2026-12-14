@@ -1,6 +1,9 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
 
-{% block title %}User{% endblock %}
+{% set fullName = (user.firstname ~ ' ' ~ user.lastname)|trim ?: user.email %}
+
+{% block title %}{{ fullName }}{% endblock %}
 
 {% block importmap %}
     {{ importmap('admin') }}
@@ -8,42 +11,82 @@
     <script type="module">import 'admin-user-map';</script>
 {% endblock %}
 
-{% block body %}
-    <h1>User</h1>
-
-    <div class="table-responsive">
-
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ user.id }}</td>
-            </tr>
-            <tr>
-                <th>Email</th>
-                <td>{{ user.email }}</td>
-            </tr>
-            <tr>
-                <th>Roles</th>
-                <td>{{ user.roles ? user.roles|json_encode : '' }}</td>
-            </tr>
-            <tr>
-                <th>Firstname</th>
-                <td>{{ user.firstname }}</td>
-            </tr>
-            <tr>
-                <th>Lastname</th>
-                <td>{{ user.lastname }}</td>
-            </tr>
-            <tr>
-                <th>Phone</th>
-                <td>{{ user.phone }}</td>
-            </tr>
-        </tbody>
-    </table>
+{% block page_header %}
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2 align-items-center">
+                <div class="col-sm-8">
+                    <h1 class="m-0">{{ fullName }}</h1>
+                </div>
+                <div class="col-sm-4">
+                    <ol class="breadcrumb float-sm-right mb-0">
+                        <li class="breadcrumb-item"><a href="{{ path('app_admin_user_index') }}">Utilisateurs</a></li>
+                        <li class="breadcrumb-item active">{{ fullName }}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
     </div>
+{% endblock %}
 
-    {% include 'admin/_reporter_issues_map.html.twig' with {issues: issues, mapPoints: mapPoints, title: "Cyclofiches de l'utilisateur"} only %}
+{% block body %}
+    {% set resolvedCount = issues|filter(i => i.state == 'resolved')|length %}
+    {% set closedCount = issues|filter(i => i.state in ['resolved', 'refused', 'intervention_refused'])|length %}
 
-    <a href="{{ path('app_admin_user_index') }}">back to list</a>
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card card-primary card-outline">
+                <div class="card-body box-profile">
+                    <div class="text-center mb-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white font-weight-bold" style="width: 72px; height: 72px; font-size: 1.6rem;">
+                            {{- (user.firstname|first ~ user.lastname|first)|upper ?: '?' -}}
+                        </span>
+                    </div>
+                    <h3 class="profile-username text-center mb-1">{{ fullName }}</h3>
+                    <p class="text-center mb-3">
+                        {{ ui.role_badges(user.roles) }}
+                        {% if user.verified %}
+                            <span class="badge badge-success"><i class="fas fa-check mr-1"></i>email vérifié</span>
+                        {% else %}
+                            <span class="badge badge-warning">email non vérifié</span>
+                        {% endif %}
+                    </p>
+
+                    <ul class="list-group list-group-unbordered mb-3">
+                        <li class="list-group-item">
+                            <i class="fas fa-envelope text-muted mr-2"></i><a href="mailto:{{ user.email }}">{{ user.email }}</a>
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fas fa-phone text-muted mr-2"></i>
+                            {% if user.phone %}<a href="tel:{{ user.phone }}">{{ user.phone }}</a>{% else %}<span class="text-muted">Non renseigné</span>{% endif %}
+                        </li>
+                    </ul>
+
+                    <div class="row text-center">
+                        <div class="col-4 border-right">
+                            <div class="h4 mb-0">{{ issues|length }}</div>
+                            <small class="text-muted">fiches</small>
+                        </div>
+                        <div class="col-4 border-right">
+                            <div class="h4 mb-0">{{ issues|length - closedCount }}</div>
+                            <small class="text-muted">en cours</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="h4 mb-0 text-success">{{ resolvedCount }}</div>
+                            <small class="text-muted">résolues</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-muted small">Identifiant n° {{ user.id }}</div>
+            </div>
+
+            <a href="{{ path('app_admin_user_index') }}" class="btn btn-outline-secondary btn-block mb-3">
+                <i class="fas fa-arrow-left mr-1"></i> Retour à la liste
+            </a>
+        </div>
+
+        <div class="col-lg-8">
+            {% include 'admin/_reporter_issues_map.html.twig' with {issues: issues, mapPoints: mapPoints, title: "Cyclofiches de l'utilisateur"} only %}
+        </div>
+    </div>
 {% endblock %}

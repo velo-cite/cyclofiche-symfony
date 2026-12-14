@@ -39,14 +39,22 @@ document.addEventListener('DOMContentLoaded', () => {
         cooperativeGestures: true, // la page défile sans zoomer la carte par erreur
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+    // la carte peut être créée avant que la grille Bootstrap ait donné sa largeur au conteneur
+    new ResizeObserver(() => map.resize()).observe(container);
 
-    if (features.length) {
+    const fitToIssues = () => {
+        if (!features.length) {
+            return;
+        }
         const bounds = new maplibregl.LngLatBounds();
         features.forEach(f => bounds.extend(f.geometry.coordinates));
         map.fitBounds(bounds, { padding: 40, maxZoom: 15, duration: 0 });
-    }
+    };
+    fitToIssues();
 
     map.on('load', () => {
+        map.resize();
+        fitToIssues(); // recadre une fois la taille définitive connue
         map.addSource('user-issues', { type: 'geojson', data: { type: 'FeatureCollection', features } });
         map.addLayer({
             id: 'user-issues-layer',

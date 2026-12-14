@@ -1,4 +1,5 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
 
 {% block title %}{{ issue.reference }}{% endblock %}
 
@@ -8,183 +9,225 @@
     <script type="module">import 'admin-user-map';</script>
 {% endblock %}
 
+{% block page_header %}
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2 align-items-center">
+                <div class="col-md-8">
+                    <h1 class="m-0 issue-title">
+                        {{ 'admin.issue.title'|trans }} {{ issue.reference }}
+                        {{ ui.state_badge(issue, 'issue-state align-middle ml-1 issue-state-lg') }}
+                    </h1>
+                    <p class="text-muted mb-0 mt-1">
+                        {{ issue.title ?: 'Sans titre' }}
+                        · {{ issue.category.libelle|default('Sans catégorie') }}
+                        · {{ 'admin.issue.createdAt'|trans }} {{ issue.createdAt|date('d/m/Y à H:i') }}
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <ol class="breadcrumb float-md-right mb-0">
+                        <li class="breadcrumb-item"><a href="{{ path('app_admin_issue_index') }}">Cyclofiches</a></li>
+                        <li class="breadcrumb-item active">{{ issue.reference }}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    <style>h1 .badge.issue-state-lg { font-size: .5em; white-space: normal; text-align: left; }</style>
+{% endblock %}
+
 {% block body %}
-    <h1 class="issue-title">{{ 'admin.issue.title'|trans }} {{ issue.reference }}</h1>
-
-    <div class="table-responsive">
-
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ issue.id }}</td>
-            </tr>
-            <tr>
-                <th>{{ 'admin.issue.state'|trans }}</th>
-                <td class="issue-state">{{ issue.stateLabel }}</td>
-            </tr>
-            <tr>
-                <th>{{ 'admin.issue.issueTitle'|trans }}</th>
-                <td>{{ issue.title }}</td>
-            </tr>
-            <tr>
-                <th>{{ 'admin.issue.category'|trans }}</th>
-                <td>{{ issue.category.libelle }}</td>
-            </tr>
+    {# Actions #}
+    {% set transitions = workflow_transitions(issue) %}
+    <div class="card">
+        <div class="card-body py-2 d-flex flex-wrap align-items-center">
+            {% if is_granted('ROLE_MODERATOR') %}
+                <a class="btn btn-outline-primary btn-sm mr-2 my-1" href="{{ path('app_admin_issue_edit', {id: issue.id}) }}"><i class="fas fa-pen mr-1"></i>{{ 'admin.issue.control'|trans }}</a>
+            {% endif %}
+            {% for transition in transitions %}
+                {% set danger = transition.name in ['refuse', 'refuse_intervention'] %}
+                <a class="btn btn-sm mr-2 my-1 {{ danger ? 'btn-outline-danger' : 'btn-success' }}" href="{{ path('app_admin_issue_transition', {id: issue.id, transition: transition.name}) }}">
+                    <i class="fas {{ danger ? 'fa-ban' : 'fa-arrow-right' }} mr-1"></i>{{ ('admin.issue.transitions.' ~ transition.name)|trans }}
+                </a>
+            {% endfor %}
+            {% if transitions is empty and not is_granted('ROLE_MODERATOR') %}
+                <span class="text-muted small my-1">Aucune action possible sur cette fiche.</span>
+            {% endif %}
+            <span class="ml-auto"></span>
             {% if issue.slackUrl %}
-                <tr>
-                    <th>Slack</th>
-                    <td><a class="issue-slack" href="{{ issue.slackUrl }}" target="_blank" rel="noopener">{{ 'admin.issue.slackLink'|trans }}</a></td>
-                </tr>
+                <a class="btn btn-link btn-sm my-1 issue-slack" href="{{ issue.slackUrl }}" target="_blank" rel="noopener"><i class="fab fa-slack mr-1"></i>{{ 'admin.issue.slackLink'|trans }}</a>
             {% endif %}
-            <tr>
-                <th>{{ 'admin.issue.votes'|trans }}</th>
-                <td>{{ issue.voteCount }}</td>
-            </tr>
-            <tr>
-                <th>{{ 'admin.issue.createdAt'|trans }}</th>
-                <td>{{ issue.createdAt|date('d/m/Y H:i') }}</td>
-            </tr>
-            <tr>
-                <th>Location</th>
-                <td>{{ issue.location }}</td>
-            </tr>
-            <tr>
-                <th>City</th>
-                <td>{{ issue.city }}</td>
-            </tr>
-            <tr>
-                <th>Address</th>
-                <td>{{ issue.address }}</td>
-            </tr>
-            <tr>
-                <th>Description</th>
-                <td>{{ issue.description }}</td>
-            </tr>
-            <tr>
-                <th>Firstname</th>
-                <td>{{ issue.firstname }}</td>
-            </tr>
-            <tr>
-                <th>Lastname</th>
-                <td>{{ issue.lastname }}</td>
-            </tr>
-            <tr>
-                <th>Email</th>
-                <td>{{ issue.email }}</td>
-            </tr>
-            <tr>
-                <th>Phone</th>
-                <td>{{ issue.phone }}</td>
-            </tr>
-        </tbody>
-    </table>
-    </div>
-
-    {% if issue.photos|length %}
-        <div class="mb-3 issue-photos">
-            {% for photo in issue.photos %}
-                <a href="{{ photo.url }}" target="_blank"><img src="{{ photo.url }}" alt="Photo {{ loop.index }}" style="max-height: 200px; margin-right: 8px;"></a>
-            {% endfor %}
-        </div>
-    {% endif %}
-
-    <div class="table-responsive">
-
-    <table class="table issue-delays">
-        <tbody>
-            <tr>
-                <th>{{ 'admin.issue.delays.moderation'|trans }}</th>
-                <td>{{ issue.moderationDelay|duration }}</td>
-            </tr>
-            <tr>
-                <th>{{ 'admin.issue.delays.response'|trans }}</th>
-                <td>{{ issue.responseDelay|duration }}</td>
-            </tr>
-            {% if issue.waitingFor %}
-                <tr class="table-warning">
-                    <th>{{ ('admin.issue.delays.waiting.' ~ issue.waitingFor)|trans }}</th>
-                    <td>{{ issue.waitingDelay|duration }}</td>
-                </tr>
+            {% if not issue.category or not issue.category.heatmap %}
+                <a class="btn btn-link btn-sm my-1" href="{{ issue.url }}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt mr-1"></i>Page publique</a>
             {% endif %}
-        </tbody>
-    </table>
-    </div>
-
-    <div class="mb-3">
-        {% if is_granted('ROLE_MODERATOR') %}
-            <a class="btn btn-secondary" href="{{ path('app_admin_issue_edit', {id: issue.id}) }}">{{ 'admin.issue.control'|trans }}</a>
-        {% endif %}
-        {% for transition in workflow_transitions(issue) %}
-            <a class="btn {{ transition.name in ['refuse', 'refuse_intervention'] ? 'bg-danger' : 'bg-success' }}" href="{{ path('app_admin_issue_transition', {id: issue.id, transition: transition.name}) }}">{{ ('admin.issue.transitions.' ~ transition.name)|trans }}</a>
-        {% endfor %}
-    </div>
-
-    {% if issue.fieldReports|length %}
-        <h2>{{ 'admin.issue.fieldReports'|trans }}</h2>
-        <div class="table-responsive">
-        <table class="table issue-field-reports">
-            <tbody>
-            {% for report in issue.fieldReports %}
-                <tr>
-                    <td>{{ report.createdAt|date('d/m/Y H:i') }}</td>
-                    <td>{{ report.user.firstname }} {{ report.user.lastname }}</td>
-                    <td>{{ report.comment|nl2br }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
         </div>
-    {% endif %}
+    </div>
+
+    <div class="row">
+        {# Colonne principale : le signalement #}
+        <div class="col-lg-7">
+            <div class="card card-outline card-primary">
+                <div class="card-header"><h2 class="card-title"><i class="fas fa-bicycle mr-1"></i> Signalement</h2></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">{{ 'admin.issue.issueTitle'|trans }}</dt>
+                        <dd class="col-sm-8">{{ issue.title ?: '—' }}</dd>
+                        <dt class="col-sm-4">{{ 'admin.issue.category'|trans }}</dt>
+                        <dd class="col-sm-8">{{ issue.category.libelle|default('—') }}</dd>
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">{{ issue.description|nl2br }}</dd>
+                        <dt class="col-sm-4">Adresse</dt>
+                        <dd class="col-sm-8">
+                            {{ [issue.address, issue.city]|filter(v => v|trim)|join(', ') ?: '—' }}
+                            {% if issue.location and issue.location != ',' %}<br><small class="text-muted">{{ issue.location }}</small>{% endif %}
+                        </dd>
+                        <dt class="col-sm-4">{{ 'admin.issue.votes'|trans }}</dt>
+                        <dd class="col-sm-8"><i class="fas fa-thumbs-up text-muted mr-1"></i>{{ issue.voteCount }}</dd>
+                        <dt class="col-sm-4">Id</dt>
+                        <dd class="col-sm-8 text-muted">{{ issue.id }}</dd>
+                    </dl>
+
+                    {% if issue.photos|length %}
+                        <hr>
+                        <div class="issue-photos d-flex flex-wrap">
+                            {% for photo in issue.photos %}
+                                <a href="{{ photo.url }}" target="_blank" class="mr-2 mb-2">
+                                    <img src="{{ photo.url }}" alt="Photo {{ loop.index }}" class="rounded border" style="height: 140px; width: 140px; object-fit: cover;">
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if issue.fieldReports|length %}
+                <div class="card card-outline card-success">
+                    <div class="card-header"><h2 class="card-title"><i class="fas fa-binoculars mr-1"></i> {{ 'admin.issue.fieldReports'|trans }}</h2></div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0 issue-field-reports">
+                                <tbody>
+                                {% for report in issue.fieldReports %}
+                                    <tr>
+                                        <td class="pl-3 text-nowrap">{{ report.createdAt|date('d/m/Y H:i') }}</td>
+                                        <td class="text-nowrap">{{ report.user.firstname }} {{ report.user.lastname }}</td>
+                                        <td>{{ report.comment|nl2br }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="card card-outline card-secondary">
+                <div class="card-header"><h2 class="card-title"><i class="fas fa-location-crosshairs mr-1"></i> {{ 'admin.issue.nearby'|trans }}</h2></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 issue-nearby">
+                            <tbody>
+                            {% for nearby in nearbyIssues %}
+                                <tr>
+                                    <td class="pl-3 text-nowrap"><a href="{{ path('app_admin_issue_show', {id: nearby.issue.id}) }}">{{ nearby.issue.reference }}</a></td>
+                                    <td>{{ nearby.issue.title ?: nearby.issue.category.libelle }}</td>
+                                    <td>{{ ui.state_badge(nearby.issue) }}</td>
+                                    <td class="text-nowrap text-right pr-3">{{ nearby.distance }} m</td>
+                                </tr>
+                            {% else %}
+                                <tr><td class="pl-3 text-muted">{{ 'admin.issue.noNearby'|trans }}</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Colonne latérale : cycliste, délais, historique #}
+        <div class="col-lg-5">
+            <div class="card card-outline card-info">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-user mr-1"></i> Cycliste</h2>
+                    {% if issue.creator and is_granted('ROLE_MODERATOR') %}
+                        <div class="card-tools">
+                            <a href="{{ path('app_admin_user_show', {id: issue.creator.id}) }}" class="btn btn-tool" title="Voir le compte"><i class="fas fa-id-card mr-1"></i>Compte</a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <p class="font-weight-bold mb-2">
+                        {{ issue.firstname }} {{ issue.lastname }}
+                        {% if not issue.creator %}<span class="badge badge-light border ml-1">sans compte</span>{% endif %}
+                    </p>
+                    <p class="mb-1"><i class="fas fa-envelope text-muted mr-2"></i>{% if issue.email %}<a href="mailto:{{ issue.email }}">{{ issue.email }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</p>
+                    <p class="mb-0"><i class="fas fa-phone text-muted mr-2"></i>{% if issue.phone %}<a href="tel:{{ issue.phone }}">{{ issue.phone }}</a>{% else %}<span class="text-muted">Non renseigné</span>{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="card card-outline card-warning">
+                <div class="card-header"><h2 class="card-title"><i class="fas fa-hourglass-half mr-1"></i> Délais</h2></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 issue-delays">
+                            <tbody>
+                                <tr>
+                                    <th class="pl-3 font-weight-normal">{{ 'admin.issue.delays.moderation'|trans }}</th>
+                                    <td class="text-right text-nowrap pr-3">{{ issue.moderationDelay|duration }}</td>
+                                </tr>
+                                <tr>
+                                    <th class="pl-3 font-weight-normal">{{ 'admin.issue.delays.response'|trans }}</th>
+                                    <td class="text-right text-nowrap pr-3">{{ issue.responseDelay|duration }}</td>
+                                </tr>
+                                {% if issue.waitingFor %}
+                                    <tr class="table-warning">
+                                        <th class="pl-3">{{ ('admin.issue.delays.waiting.' ~ issue.waitingFor)|trans }}</th>
+                                        <td class="text-right text-nowrap pr-3 font-weight-bold">{{ issue.waitingDelay|duration }}</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline card-secondary">
+                <div class="card-header"><h2 class="card-title"><i class="fas fa-history mr-1"></i> {{ 'admin.issue.history'|trans }}</h2></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0 issue-history">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="pl-3">{{ 'admin.issue.changedAt'|trans }}</th>
+                                    <th>{{ 'admin.issue.state'|trans }}</th>
+                                    <th>{{ 'admin.issue.author'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for change in issue.statusChanges %}
+                                <tr>
+                                    <td class="pl-3 text-nowrap">{{ change.changedAt|date('d/m/Y H:i') }}</td>
+                                    <td>
+                                        {{ change.toStateLabel }}
+                                        {% if change.comment %}<div class="small text-muted"><i class="fas fa-comment-alt mr-1"></i>{{ change.comment|nl2br }}</div>{% endif %}
+                                    </td>
+                                    <td>{{ change.authorName }}</td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="3" class="pl-3 text-muted">{{ 'admin.issue.noHistory'|trans }}</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {% include 'admin/_reporter_issues_map.html.twig' with {issues: reporterIssues, mapPoints: reporterMapPoints, title: 'Cyclofiches du même cycliste', currentIds: [issue.id]} only %}
 
-    <h2>{{ 'admin.issue.nearby'|trans }}</h2>
-    <div class="table-responsive">
-    <table class="table issue-nearby">
-        <tbody>
-        {% for nearby in nearbyIssues %}
-            <tr>
-                <td><a href="{{ path('app_admin_issue_show', {id: nearby.issue.id}) }}">{{ nearby.issue.reference }}</a></td>
-                <td>{{ nearby.issue.title ?: nearby.issue.category.libelle }}</td>
-                <td>{{ nearby.issue.stateLabel }}</td>
-                <td>{{ nearby.issue.createdAt|date('d/m/Y') }}</td>
-                <td>{{ nearby.distance }} m</td>
-            </tr>
-        {% else %}
-            <tr><td>{{ 'admin.issue.noNearby'|trans }}</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-
-    <h2>{{ 'admin.issue.history'|trans }}</h2>
-    <div class="table-responsive">
-    <table class="table issue-history">
-        <thead>
-            <tr>
-                <th>{{ 'admin.issue.changedAt'|trans }}</th>
-                <th>{{ 'admin.issue.state'|trans }}</th>
-                <th>{{ 'admin.issue.transition.comment'|trans }}</th>
-                <th>{{ 'admin.issue.author'|trans }}</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for change in issue.statusChanges %}
-            <tr>
-                <td>{{ change.changedAt|date('d/m/Y H:i') }}</td>
-                <td>{{ change.toStateLabel }}</td>
-                <td>{{ change.comment|nl2br }}</td>
-                <td>{{ change.authorName }}</td>
-            </tr>
-        {% else %}
-            <tr><td colspan="4">{{ 'admin.issue.noHistory'|trans }}</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-
-    <a href="{{ path('app_admin_issue_index') }}">back to list</a>
-
-
+    <a href="{{ path('app_admin_issue_index') }}" class="btn btn-outline-secondary mb-3"><i class="fas fa-arrow-left mr-1"></i> Retour à la liste</a>
 {% endblock %}

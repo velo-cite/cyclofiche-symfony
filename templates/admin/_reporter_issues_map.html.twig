@@ -3,37 +3,56 @@
     Variables : issues, mapPoints (IssueMapPoints), title, currentIds (facultatif : fiche(s) mises en avant).
     La page doit charger le module « admin-user-map » (cf. block importmap de admin/user/show.html.twig).
 #}
-    <div class="card user-issues mt-3">
-        <div class="card-header">
-            <h2 class="card-title">{{ title }} ({{ issues|length }})</h2>
-        </div>
-        <div class="card-body">
-            {% if issues is empty %}
-                <p class="text-muted mb-0">Aucune cyclofiche.</p>
-            {% else %}
-                <div data-user-issues-map data-issues="{{ mapPoints|json_encode }}" class="mb-3 rounded border" style="height: 350px;"></div>
-                <div class="table-responsive">
-                    <table class="table table-sm table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>Référence</th>
-                                <th>Titre</th>
-                                <th>Statut</th>
-                                <th>Créée le</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for issue in issues %}
-                                <tr{% if issue.id in currentIds|default([]) %} class="table-active font-weight-bold"{% endif %}>
-                                    <td><a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ issue.reference }}</a></td>
-                                    <td>{{ issue.title ?: issue.category.libelle|default('') }}</td>
-                                    <td>{{ issue.stateLabel }}</td>
-                                    <td>{{ issue.createdAt|date('d/m/Y') }}</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% endif %}
-        </div>
+{% import 'admin/_macros.html.twig' as ui %}
+<div class="card card-outline card-primary user-issues">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-map-marked-alt mr-1"></i> {{ title }} <span class="badge badge-primary ml-1">{{ issues|length }}</span></h2>
+        {% if issues is not empty %}
+            <div class="card-tools small text-muted d-none d-md-block">
+                <span class="mr-2"><span class="legend-dot" style="background:#ff0000"></span> en cours</span>
+                <span class="mr-2"><span class="legend-dot" style="background:#16a34a"></span> résolue</span>
+                <span><span class="legend-dot" style="background:#6b7280"></span> refusée</span>
+            </div>
+        {% endif %}
     </div>
+    {% if issues is empty %}
+        <div class="card-body">
+            <p class="text-muted mb-0"><i class="far fa-folder-open mr-1"></i> Aucune cyclofiche.</p>
+        </div>
+    {% else %}
+        <div class="card-body p-0">
+            <div data-user-issues-map data-issues="{{ mapPoints|json_encode }}" style="height: 320px;"></div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="pl-3">Numéro</th>
+                            <th>Titre</th>
+                            <th>Statut</th>
+                            <th class="text-nowrap">Créée le</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in issues %}
+                            {% set isCurrent = issue.id in currentIds|default([]) %}
+                            <tr{% if isCurrent %} class="table-primary"{% endif %}>
+                                <td class="pl-3 text-nowrap">
+                                    <a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ issue.reference }}</a>
+                                    {% if isCurrent %}<span class="badge badge-dark ml-1">affichée</span>{% endif %}
+                                    {% if not issue.location or issue.location == ',' %}<small class="text-muted ml-1" title="Absente de la carte">sans position</small>{% endif %}
+                                </td>
+                                <td>{{ issue.title ?: issue.category.libelle|default('') }}</td>
+                                <td>{{ ui.state_badge(issue) }}</td>
+                                <td class="text-nowrap">{{ issue.createdAt|date('d/m/Y') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+</div>
+<style>
+    .user-issues td .badge { white-space: normal; text-align: left; }
+    .legend-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; vertical-align: middle; }
+</style>
