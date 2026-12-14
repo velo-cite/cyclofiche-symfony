@@ -103,3 +103,11 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   et demande confirmation. Sans position GPS/marqueur (adresse saisie à la main), aucune vérification n'est faite.
   ➜ Rayon et filtre par catégorie à ajuster ? Faut-il géocoder les adresses saisies à la main ?
 - Les modérateurs voient aussi les fiches proches (300 m) sur la page d'une fiche.
+
+## Stationnement gênant
+
+- J'ai supposé que « Stationnement auto gênant illicite » correspond à la catégorie existante **« Stationnement sauvage »**
+  (cochée « carte de chaleur » par la migration). Toute catégorie peut être cochée dans l'admin.
+- « Traitement différencié » : pour l'instant ces fiches suivent le même workflow (modération, transmission…) mais
+  n'apparaissent pas sur la carte de base ; la carte de chaleur n'expose que des points anonymes.
+  ➜ Faut-il les clôturer automatiquement, ne pas les transmettre à la métropole, ou les exporter à part ?

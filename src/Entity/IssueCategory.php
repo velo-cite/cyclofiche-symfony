@@ -46,6 +46,14 @@ class IssueCategory
     #[Groups(['issueCategory:read'])]
     private ?string $hint = null;
 
+    /**
+     * Catégorie à traitement différencié (ex. stationnement gênant) : ses fiches n'apparaissent pas
+     * sur la carte de base, seulement sous forme de carte de chaleur anonyme.
+     */
+    #[ORM\Column(options: ['default' => false])]
+    #[Groups(['issueCategory:read'])]
+    private bool $heatmap = false;
+
     public function __construct(
         #[ORM\Column(length: 255)]
         #[Groups(['issue:read', 'issueCategory:read'])]
@@ -65,6 +73,7 @@ class IssueCategory
             $issueCategoryCreated->image,
         );
         $category->hint = $issueCategoryCreated->hint ?: null;
+        $category->heatmap = $issueCategoryCreated->heatmap;
 
         return $category;
     }
@@ -82,6 +91,16 @@ class IssueCategory
     public function defineHint(?string $hint): void
     {
         $this->hint = $hint ?: null;
+    }
+
+    public function isHeatmap(): bool
+    {
+        return $this->heatmap;
+    }
+
+    public function displayAsHeatmap(bool $heatmap): void
+    {
+        $this->heatmap = $heatmap;
     }
 
     public function isArchived(): bool

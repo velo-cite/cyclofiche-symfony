@@ -20,7 +20,7 @@
             <tr>
                 <td>{{ category.id }}</td>
                 <td>{{ category.libelle }}</td>
- <td>{{ category.hint }}</td>
+ <td>{{ category.hint }}{% if category.heatmap %} <span class="badge badge-info">{{ 'admin.category.heatmapBadge'|trans }}</span>{% endif %}</td>
                 <td>{{ category.archived ? 'admin.category.isArchived'|trans : '' }}</td>
                 <td>
                     {% if not category.archived %}

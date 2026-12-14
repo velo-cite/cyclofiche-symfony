@@ -45,6 +45,7 @@ class AdminFixtures extends Fixture
         $issueChantiers->defineHint("Merci de penser à prendre en photo l'arrêté affiché sur la barrière.");
         $issueSignalisationMarquageAuSol = new IssueCategory('Signalisation / Marquage au sol');
         $issueStationnementSauvage = new IssueCategory('Stationnement sauvage');
+        $issueStationnementSauvage->displayAsHeatmap(true);
         $issueDeteriorationDeLaChaussee = new IssueCategory('Déterioration de la chaussée');
         $issueStationnementVelo = new IssueCategory('Stationnement vélo');
         $issueDoubleSensCyclable = new IssueCategory('Double sens cyclable');

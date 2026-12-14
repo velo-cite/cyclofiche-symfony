@@ -66,7 +66,7 @@ Bo :
 
 Travaux : "merci de penser à prendre en photo l'arrêté affiché sur la barrière" ✅ — fait : message d'aide par catégorie (renseigné pour « Chantiers »), affiché au choix du type et à l'étape photos
 
-Stationnement auto gênant illicite : 
+✅ Stationnement auto gênant illicite — fait : catégories « carte de chaleur » (cochée pour « Stationnement sauvage »), exclues de la carte de base et des doublons, couche heatmap activable sur la carte : 
 - traitement différencié, heatmap de stationnement gênant. 
 - Pas d'affichage sur la carte de base
 

@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Controller;
+
+use App\Repository\IssueRepository;
+use App\Service\NearbyIssueFinder;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ * Points anonymes des fiches à traitement différencié, pour la carte de chaleur.
+ */
+final class HeatmapController extends AbstractController
+{
+    #[Route('/api/issues/heatmap', name: 'api_issue_heatmap', methods: ['GET'], priority: 10)]
+    public function __invoke(IssueRepository $issueRepository): JsonResponse
+    {
+        $points = [];
+        foreach ($issueRepository->findHeatmapLocations() as $location) {
+            if (null !== $point = NearbyIssueFinder::parse($location)) {
+                $points[] = $point;
+            }
+        }
+
+        return $this->json(['points' => $points]);
+    }
+}

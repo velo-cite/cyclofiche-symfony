@@ -113,4 +113,18 @@ class IssueRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    /**
+     * @return list<string> localisations des fiches des catégories « carte de chaleur »
+     */
+    public function findHeatmapLocations(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->select('i.location')
+            ->join('i.category', 'c')
+            ->where('c.heatmap = true')
+            ->andWhere('i.location IS NOT NULL')
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
 }

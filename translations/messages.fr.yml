@@ -75,6 +75,9 @@ admin:
     delete: 'Supprimer'
     hint: "Message d'aide"
     hintHelp: 'Affiché au cycliste quand il choisit cette catégorie.'
+    heatmap: 'Carte de chaleur uniquement'
+    heatmapHelp: "Traitement différencié (ex. stationnement gênant) : les fiches n'apparaissent pas sur la carte de base."
+    heatmapBadge: 'carte de chaleur'
     confirmDelete: 'Supprimer cette catégorie ?'
     deleted: 'Catégorie supprimée.'
     archived: "Des cyclofiches utilisent cette catégorie : elle est archivée et n'est plus proposée."

@@ -232,6 +232,12 @@ export class ApiClient {
         return body;
     }
 
+    async fetchHeatmap() {
+        const res = await fetch(`${this.baseUrl}/issues/heatmap`, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('Impossible de charger la carte de chaleur');
+        return res.json();
+    }
+
     async fetchNearbyIssues(location) {
         const res = await fetch(`${this.baseUrl}/issues/nearby?location=${encodeURIComponent(location)}`, {
             headers: { 'Accept': 'application/json' },

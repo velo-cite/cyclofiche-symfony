@@ -15,7 +15,7 @@ final class IssueApiTest extends AppWebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertCount(2, $data['member']);
-        self::assertSame(['@id', '@type', 'id', 'libelle', 'image'], array_keys($data['member'][0]));
+        self::assertSame(['@id', '@type', 'id', 'heatmap', 'libelle', 'image'], array_keys($data['member'][0]));
     }
 
     public function testAnonymousCanReportIssueWithContactDetails(): void

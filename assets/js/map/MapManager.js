@@ -204,6 +204,37 @@ export class MapManager {
         this.newMarker = null;
     }
 
+    /**
+     * Carte de chaleur des catégories à traitement différencié (stationnement gênant),
+     * absentes de la carte de base. Chargée à la première demande.
+     */
+    async toggleHeatmap(visible) {
+        if (!this.map.getSource('heatmap')) {
+            const { points } = await this.api.fetchHeatmap();
+            this.map.addSource('heatmap', {
+                type: 'geojson',
+                data: {
+                    type: 'FeatureCollection',
+                    features: points.map(([lat, lng]) => ({
+                        type: 'Feature',
+                        geometry: { type: 'Point', coordinates: [lng, lat] },
+                        properties: {},
+                    })),
+                },
+            });
+            this.map.addLayer({
+                id: 'heatmap-layer',
+                type: 'heatmap',
+                source: 'heatmap',
+                paint: {
+                    'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 15, 16, 40],
+                    'heatmap-opacity': 0.75,
+                },
+            }, this.map.getLayer('issues-layer') ? 'issues-layer' : undefined);
+        }
+        this.map.setLayoutProperty('heatmap-layer', 'visibility', visible ? 'visible' : 'none');
+    }
+
     toggleMarkerOfOther() {
         this.displayMarkersOfOther = !this.displayMarkersOfOther;
         if (this.displayMarkersOfOther) {

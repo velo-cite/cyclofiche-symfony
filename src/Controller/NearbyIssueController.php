@@ -26,7 +26,7 @@ final class NearbyIssueController extends AbstractController
 
         $results = [];
         foreach ($finder->findNear($location, self::RADIUS_METERS, limit: 50) as ['issue' => $issue, 'distance' => $distance]) {
-            if (IssueStatut::tryFrom((string) $issue->getState())?->isFinal() ?? false) {
+            if ((IssueStatut::tryFrom((string) $issue->getState())?->isFinal() ?? false) || $issue->getCategory()?->isHeatmap()) {
                 continue;
             }
             $results[] = [
