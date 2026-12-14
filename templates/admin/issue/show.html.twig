@@ -3,12 +3,6 @@
 
 {% block title %}{{ issue.reference }}{% endblock %}
 
-{% block importmap %}
-    {{ importmap('admin') }}
-    {# script séparé : un import cassé d'admin.js ne doit pas empêcher la carte de se charger #}
-    <script type="module">import 'admin-user-map';</script>
-{% endblock %}
-
 {% block page_header %}
     <div class="content-header">
         <div class="container-fluid">

@@ -1,7 +1,7 @@
 {#
     Carte réduite (fond du front) + liste des fiches d'un cycliste.
     Variables : issues, mapPoints (IssueMapPoints), title, currentIds (facultatif : fiche(s) mises en avant).
-    La page doit charger le module « admin-user-map » (cf. block importmap de admin/user/show.html.twig).
+    La carte est chargée par admin.js dès qu'un élément [data-user-issues-map] est présent.
 #}
 {% import 'admin/_macros.html.twig' as ui %}
 <div class="card card-outline card-primary user-issues">

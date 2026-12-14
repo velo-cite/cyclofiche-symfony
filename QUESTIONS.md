@@ -182,11 +182,9 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - La fiche d'un utilisateur (`/admin/user/{id}`) affiche une carte réduite (fond du front) de toutes ses cyclofiches
   (créées connecté ou avec son email), en couleur selon le statut (rouge en cours, vert résolu, gris refusé),
   et leur liste. Les fiches sans position sont dans la liste mais pas sur la carte.
-- ⚠️ Constaté au passage : `assets/admin.js` importe `@admin-lte/dist/css/adminlte.min.css` (chemin invalide), ce
-  qui fait échouer tout le script du back-office (AdminLTE JS non chargé). Non corrigé : le corriger chargerait aussi
-  AdminLTE 4 bêta par-dessus le CSS actuel (AdminLTE 3.2 / Bootstrap 4.6). L'importmap charge déjà le CSS
-  Bootstrap 5 (liens soulignés, `badge-light` illisible : contournés). Le menu latéral mobile est ouvert par un
-  petit script dans `admin/base.html.twig`. ➜ À traiter à part : choisir une seule version (AdminLTE 3 ou 4).
+- ✅ Thème unique : AdminLTE 3.2 (Bootstrap 4.6, `public/css/adminlte.min.css`) + Font Awesome 6. Bootstrap 5,
+  AdminLTE 4 bêta et le JS d'AdminLTE (qui demande jQuery) ont été retirés de l'importmap. `assets/admin.js` gère
+  le menu latéral, les lignes cliquables, la fermeture des messages et charge la carte à la demande.
 
 ## Back-office : rendu
 

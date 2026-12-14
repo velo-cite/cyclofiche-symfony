@@ -23,8 +23,6 @@
         .card-title { font-size: 1.05rem; }
         .table td, .table th { vertical-align: middle; }
         .table-hover tbody tr[data-href] { cursor: pointer; }
-        /* le CSS Bootstrap 5 chargé par l'importmap souligne tous les liens : on rétablit le rendu AdminLTE */
-        .brand-link, .main-sidebar a, .main-header a, .btn, .small-box-footer, .nav-link, .card-tools a { text-decoration: none !important; }
         .empty-state { color: #6c757d; text-align: center; padding: 2rem 1rem; }
         .empty-state i { font-size: 2rem; display: block; margin-bottom: .5rem; opacity: .5; }
     </style>
@@ -113,7 +111,7 @@
                     {% for message in messages %}
                         {% set tone = type == 'error' ? 'danger' : type %}
                         <div class="alert alert-{{ tone }} alert-dismissible" role="alert">
-                            <button type="button" class="close" aria-label="Fermer" onclick="this.parentElement.remove()">&times;</button>
+                            <button type="button" class="close" aria-label="Fermer" data-dismiss="alert">&times;</button>
                             <i class="icon fas {{ tone == 'success' ? 'fa-check' : (tone == 'danger' ? 'fa-triangle-exclamation' : 'fa-info-circle') }}"></i>{{ message }}
                         </div>
                     {% endfor %}
@@ -139,31 +137,5 @@
     <!-- /.control-sidebar -->
 </div>
 <!-- ./wrapper -->
-<script>
-    // Ouverture / fermeture du menu latéral (le JS d'AdminLTE n'est pas chargé, cf. QUESTIONS.md)
-    document.querySelectorAll('[data-widget="pushmenu"]').forEach((button) => button.addEventListener('click', (event) => {
-        event.preventDefault();
-        const body = document.body;
-        if (window.innerWidth < 992) {
-            body.classList.toggle('sidebar-open');
-            body.classList.remove('sidebar-collapse');
-        } else {
-            body.classList.toggle('sidebar-collapse');
-        }
-    }));
-    // lignes de tableau cliquables (data-href), sans gêner les liens et boutons qu'elles contiennent
-    document.addEventListener('click', (event) => {
-        const row = event.target.closest('tr[data-href]');
-        if (row && !event.target.closest('a, button, input, select, form')) {
-            window.location.href = row.dataset.href;
-        }
-    });
-    // clic hors du menu ouvert sur mobile : on le referme
-    document.addEventListener('click', (event) => {
-        if (document.body.classList.contains('sidebar-open') && !event.target.closest('.main-sidebar, [data-widget="pushmenu"]')) {
-            document.body.classList.remove('sidebar-open');
-        }
-    });
-</script>
 </body>
 </html>

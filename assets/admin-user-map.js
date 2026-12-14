@@ -10,7 +10,14 @@ import { escapeHtml } from './js/map/MapManager.js';
 const FINAL_OK = ['resolved'];
 const FINAL_KO = ['refused', 'intervention_refused'];
 
-document.addEventListener('DOMContentLoaded', () => {
+// Chargé à la demande par admin.js, souvent après DOMContentLoaded
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUserIssuesMap);
+} else {
+    initUserIssuesMap();
+}
+
+function initUserIssuesMap() {
     const container = document.querySelector('[data-user-issues-map]');
     if (!container) {
         return;
@@ -80,4 +87,4 @@ document.addEventListener('DOMContentLoaded', () => {
         map.on('mouseenter', 'user-issues-layer', () => map.getCanvas().style.cursor = 'pointer');
         map.on('mouseleave', 'user-issues-layer', () => map.getCanvas().style.cursor = '');
     });
-});
+}

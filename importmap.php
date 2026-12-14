@@ -32,23 +32,6 @@ return [
         'path' => './assets/admin-user-map.js',
         'entrypoint' => true,
     ],
-    'admin-lte' => [
-        'version' => '3.2.0',
-    ],
-    'bootstrap' => [
-        'version' => '5.3.5',
-    ],
-    '@popperjs/core' => [
-        'version' => '2.11.8',
-    ],
-    'bootstrap/dist/css/bootstrap.min.css' => [
-        'version' => '5.3.5',
-        'type' => 'css',
-    ],
-    'admin-lte/dist/css/adminlte.min.css' => [
-        'version' => '4.0.0-beta3',
-        'type' => 'css',
-    ],
     '@fortawesome/fontawesome-free/css/all.css' => [
         'version' => '6.7.2',
         'type' => 'css',
