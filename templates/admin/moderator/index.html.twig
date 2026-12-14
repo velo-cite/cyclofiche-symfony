@@ -5,6 +5,8 @@
 {% block body %}
     <h1>Moderator index</h1>
 
+    <div class="table-responsive">
+
     <table class="table">
         <thead>
             <tr>
@@ -31,6 +33,7 @@
         {% endfor %}
         </tbody>
     </table>
+    </div>
 
     <a href="{{ path('app_admin_moderator_new') }}">Create new</a>
 {% endblock %}

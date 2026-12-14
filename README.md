@@ -17,7 +17,7 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 
 - ✅ 3 rôles (utilisateurs, modérateurs, modérateurs Bordeaux Métropole) — fait : cyclistes (API, `ROLE_USER`), modérateurs Vélo-Cité (`ROLE_MODERATOR`, tout l'admin), agents de la métropole (`ROLE_METROPOLE`, uniquement les fiches transmises, réponses aux fiches)
 - ✅ la possibilité de se connecter en simple utilisateur pour consulter ses propres observations — fait : `GET /api/me/issues` et « Mes cyclofiches » dans « Mon compte »
-- un site qui s'adapte à tous les écrans
+- ✅ un site qui s'adapte à tous les écrans — fait : front mobile d'abord (vérifié en 390 px), tableaux de l'admin défilant horizontalement sur petit écran
 - ✅ un envoi automatique de mail aux personnes qui doivent intervenir (l'un des 3 rôles en fonction de ce qui vient d'être réalisé) — fait : `IssueNotifier`
 - ✅ des catégories que l'on peut ajouter / supprimer — fait : une catégorie utilisée par des fiches est archivée (plus proposée) au lieu d'être supprimée
 

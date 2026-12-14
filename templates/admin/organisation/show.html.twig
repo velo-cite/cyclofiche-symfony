@@ -5,6 +5,8 @@
 {% block body %}
     <h1>Organisation</h1>
 
+    <div class="table-responsive">
+
     <table class="table">
         <tbody>
             <tr>
@@ -17,9 +19,12 @@
             </tr>
         </tbody>
     </table>
+    </div>
     <a href="{{ path('app_admin_organisation_edit', {'id': organisation.id}) }}">edit</a>
 
     <h1>OrganisationUser index</h1>
+
+    <div class="table-responsive">
 
     <table class="table">
         <thead>
@@ -45,6 +50,7 @@
         {% endfor %}
         </tbody>
     </table>
+    </div>
     <a href="{{ path('app_admin_organisation_user_new', {'organisation' : organisation.id }) }}">Create new</a>
 
 

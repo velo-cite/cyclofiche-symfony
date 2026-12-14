@@ -5,6 +5,8 @@
 {% block body %}
     <h1>User index</h1>
 
+    <div class="table-responsive">
+
     <table class="table">
         <thead>
             <tr>
@@ -35,6 +37,7 @@
         {% endfor %}
         </tbody>
     </table>
+    </div>
 
     <a href="{{ path('app_admin_user_new') }}">Create new</a>
 {% endblock %}

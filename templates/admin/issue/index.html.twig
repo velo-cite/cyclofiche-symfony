@@ -37,6 +37,8 @@
         <a class="btn btn-secondary" href="{{ path('app_admin_issue_export', filter.toQuery) }}">{{ 'admin.issue.filter.export'|trans }}</a>
     </form>
 
+    <div class="table-responsive">
+
     <table class="table issues">
         <thead>
             <tr>
@@ -81,4 +83,5 @@
         {% endfor %}
         </tbody>
     </table>
+    </div>
 {% endblock %}
