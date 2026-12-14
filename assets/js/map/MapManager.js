@@ -1,5 +1,6 @@
 import maplibregl from '../../vendor/maplibre-gl/maplibre-gl.index.js';
 import { carouselHtml, initCarousels } from '../ui/carousel.js';
+import { parseLocation } from './location.js';
 // import Point from './point.js'
 
 /**
@@ -102,14 +103,21 @@ export class MapManager {
      * @param {number} bottomPadding hauteur (px) masquée par le menu en bas de l'écran
      */
     focusIssue(issue, bottomPadding = 0) {
-        const coords = issue.location?.split(',').map(Number);
-        if (!coords || coords.length !== 2 || coords.some(isNaN)) {
+        const lngLat = parseLocation(issue.location);
+        if (!lngLat) {
             return false;
         }
-        const lngLat = [coords[1], coords[0]];
         const padding = { top: 40, left: 20, right: 20, bottom: Math.min(bottomPadding + 20, window.innerHeight * 0.7) };
 
-        this.map.once('moveend', () => this.openIssuePopup(issue, lngLat));
+        // un nouveau clic annule l'ouverture de popup prévue par le précédent (vol interrompu)
+        if (this.pendingFocus) {
+            this.map.off('moveend', this.pendingFocus);
+        }
+        this.pendingFocus = () => {
+            this.pendingFocus = null;
+            this.openIssuePopup(issue, lngLat);
+        };
+        this.map.once('moveend', this.pendingFocus);
         this.map.flyTo({ center: lngLat, zoom: Math.max(this.map.getZoom(), 16), padding, essential: true });
 
         return true;
@@ -117,15 +125,15 @@ export class MapManager {
 
     // 3. Fonction pour ajouter une issue dans le layer
     addIssue(issue) {
-        const coords = issue.location?.split(',').map(Number);
-        if (!coords || coords.length !== 2 || coords.some(isNaN)) return;
+        const lngLat = parseLocation(issue.location);
+        if (!lngLat) return;
 
         // Ajouter l'issue au tableau interne
         this.issuesData.push({
             type: 'Feature',
             geometry: {
                 type: 'Point',
-                coordinates: [coords[1], coords[0]] // [lng, lat]
+                coordinates: lngLat
             },
             properties: {
                 issue: JSON.stringify(issue),
@@ -157,7 +165,11 @@ export class MapManager {
 
     acceptNewIssue(issue) {
         this.addIssue(issue);
-        // Pas de marqueur quand l'adresse a été saisie manuellement
+        this.removeNewMarker();
+    }
+
+    /** Retire le marqueur rouge du signalement en cours (envoyé ou abandonné). */
+    removeNewMarker() {
         this.newMarker?.remove();
         this.newMarker = null;
     }
