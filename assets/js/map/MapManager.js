@@ -21,7 +21,6 @@ export class MapManager {
         this.api = api;
         this.newMarker = null;
         this.issuesData = [];
-        this.displayMarkersOfOther = true;
 
         this.map.addControl(new maplibregl.NavigationControl());
         this.map.on("load", () => {
@@ -93,10 +92,6 @@ export class MapManager {
             },
             properties: {
                 issue: JSON.stringify(issue),
-                emailCrypted: issue.emailCrypted,
-                creatorKey: issue.creator
-                    ? `${issue.creator.firstname ?? ''} ${issue.creator.lastname ?? ''}`.trim()
-                    : null
             }
         });
 
@@ -128,14 +123,5 @@ export class MapManager {
         // Pas de marqueur quand l'adresse a été saisie manuellement
         this.newMarker?.remove();
         this.newMarker = null;
-    }
-
-    toggleMarkerOfOther() {
-        this.displayMarkersOfOther = !this.displayMarkersOfOther;
-        if (this.displayMarkersOfOther) {
-            this.map.setFilter('issues-layer', null);
-        } else {
-            this.map.setFilter('issues-layer', ['==', ['get', 'emailCrypted'], this.api.emailUserCrypted]);
-        }
     }
 }

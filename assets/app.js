@@ -38,10 +38,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         mapManager.dropMarker(latitude, longitude, form);
     });
 
-    window.addEventListener("toggleMarkerOfOther", (e) => {
-        mapManager.toggleMarkerOfOther();
-    });
-
     displayServerFlashes();
 
     registerServiceWorker();
