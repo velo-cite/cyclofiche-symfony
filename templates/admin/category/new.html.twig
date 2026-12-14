@@ -3,9 +3,5 @@
 {% block title %}{{ 'admin.category.new'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>{{ 'admin.category.new'|trans }}</h1>
-
-    {{ include('admin/organisation/_form.html.twig') }}
-
-    <a href="{{ path('app_admin_organisation_index') }}">back to list</a>
+    {{ include('admin/_form_card.html.twig', {cancel_url: path('app_admin_category_index'), submit_label: 'Créer la catégorie', submit_icon: 'fa-tag'}) }}
 {% endblock %}

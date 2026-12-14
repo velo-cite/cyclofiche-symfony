@@ -49,7 +49,7 @@ final class HeatmapCategoryTest extends AppWebTestCase
         $this->adminLogin('moderateur@velo-cite.org');
 
         $crawler = $this->client->request('GET', '/admin/category/new');
-        $this->client->submit($crawler->selectButton('Save')->form([
+        $this->client->submit($crawler->selectButton('Créer la catégorie')->form([
             'issue_category_created[libelle]' => 'Stationnement auto gênant',
             'issue_category_created[heatmap]' => true,
         ]));

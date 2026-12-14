@@ -1,18 +1,19 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
 
 {% block title %}{{ ('admin.issue.transitions.' ~ transition)|trans }}{% endblock %}
 
+{% block page_subtitle %}
+    <p class="text-muted mb-0 mt-1">{{ issue.reference }} · {{ issue.title ?: issue.category.libelle }}</p>
+{% endblock %}
+
 {% block body %}
-    <h1>{{ ('admin.issue.transitions.' ~ transition)|trans }}</h1>
+    <div class="card card-outline card-secondary" style="max-width: 720px">
+        <div class="card-body py-2">
+            {{ 'admin.issue.currentState'|trans }} : {{ ui.state_badge(issue) }}<br>
+            <small class="text-muted">{{ issue.category.libelle }} — {{ [issue.address, issue.city]|filter(v => v|trim)|join(', ') }}</small>
+        </div>
+    </div>
 
-    <p>
-        {{ 'admin.issue.currentState'|trans }} : <strong>{{ issue.stateLabel }}</strong><br>
-        {{ issue.category.libelle }} — {{ issue.address }}, {{ issue.city }}
-    </p>
-
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button class="btn btn-primary">{{ 'admin.general.validate'|trans }}</button>
-        <a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ 'admin.general.cancel'|trans }}</a>
-    {{ form_end(form) }}
+    {{ include('admin/_form_card.html.twig', {cancel_url: path('app_admin_issue_show', {id: issue.id}), submit_label: 'admin.general.validate'|trans, intro: "L'explication est visible par le cycliste (email, suivi de sa fiche)."}) }}
 {% endblock %}

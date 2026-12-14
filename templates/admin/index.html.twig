@@ -1,4 +1,9 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block page_subtitle %}<p class="text-muted mb-0 mt-1">Bonjour {{ app.user.firstname }} 👋</p>{% endblock %}
 
 {% block body %}
     <div class="row">
@@ -8,7 +13,8 @@
                     <h3>{{ stats.pending }}</h3>
                     <p>{{ 'admin.dashboard.pending'|trans }}</p>
                 </div>
-                <a href="{{ path('app_admin_issue_index', {state: 'pending'}) }}" class="small-box-footer">{{ 'admin.general.consult'|trans }}</a>
+                <div class="icon"><i class="fas fa-inbox"></i></div>
+                <a href="{{ path('app_admin_issue_index', {state: 'pending', direction: 'asc'}) }}" class="small-box-footer">{{ 'admin.general.consult'|trans }} <i class="fas fa-arrow-circle-right"></i></a>
             </div>
         </div>
         <div class="col-lg-3 col-6">
@@ -17,7 +23,8 @@
                     <h3>{{ stats.waitingResponse }}</h3>
                     <p>{{ 'admin.dashboard.waitingResponse'|trans }}{% if stats.lateResponse %} — {{ 'admin.dashboard.lateResponse'|trans({'%count%': stats.lateResponse, '%days%': lateResponseDays}) }}{% endif %}</p>
                 </div>
-                <a href="{{ path('app_admin_issue_index', {state: 'transmitted', direction: 'asc'}) }}" class="small-box-footer">{{ 'admin.general.consult'|trans }}</a>
+                <div class="icon"><i class="fas fa-paper-plane"></i></div>
+                <a href="{{ path('app_admin_issue_index', {state: 'transmitted', direction: 'asc'}) }}" class="small-box-footer">{{ 'admin.general.consult'|trans }} <i class="fas fa-arrow-circle-right"></i></a>
             </div>
         </div>
         <div class="col-lg-3 col-6">
@@ -26,6 +33,8 @@
                     <h3>{{ stats.averageModerationDelay|duration }}</h3>
                     <p>{{ 'admin.dashboard.averageModerationDelay'|trans }}</p>
                 </div>
+                <div class="icon"><i class="fas fa-user-check"></i></div>
+                <span class="small-box-footer">&nbsp;</span>
             </div>
         </div>
         <div class="col-lg-3 col-6">
@@ -34,7 +43,53 @@
                     <h3>{{ stats.averageResponseDelay|duration }}</h3>
                     <p>{{ 'admin.dashboard.averageResponseDelay'|trans }}</p>
                 </div>
+                <div class="icon"><i class="fas fa-hourglass-half"></i></div>
+                <span class="small-box-footer">&nbsp;</span>
             </div>
+        </div>
+    </div>
+
+    <div class="card card-outline card-primary dashboard-queue">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-list-check mr-1"></i>
+                À traiter en priorité
+                <small class="text-muted ml-1">{{ queueState == 'pending' ? 'cyclofiches à modérer' : 'cyclofiches transmises sans réponse' }}, les plus anciennes d'abord</small>
+            </h2>
+            <div class="card-tools">
+                <a href="{{ path('app_admin_issue_index', {state: queueState, direction: 'asc'}) }}" class="btn btn-tool">Tout voir <i class="fas fa-arrow-right ml-1"></i></a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if queue is empty %}
+                {{ ui.empty_state('Rien en attente, bravo !', 'fa-mug-hot') }}
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="pl-3">{{ 'admin.issue.reference'|trans }}</th>
+                                <th>Cyclofiche</th>
+                                <th>Lieu</th>
+                                <th class="text-right pr-3">{{ 'admin.issue.delays.waitingColumn'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for issue in queue %}
+                            <tr data-href="{{ path('app_admin_issue_show', {id: issue.id}) }}">
+                                <td class="pl-3 text-nowrap"><a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ issue.reference }}</a></td>
+                                <td>
+                                    <span class="font-weight-bold">{{ issue.title ?: issue.category.libelle }}</span>
+                                    {% if issue.title %}<small class="text-muted ml-1">{{ issue.category.libelle }}</small>{% endif %}
+                                </td>
+                                <td>{{ issue.city }}</td>
+                                <td class="text-right pr-3 text-nowrap">{{ issue.waitingFor ? issue.waitingDelay|duration : '—' }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
         </div>
     </div>
 {% endblock %}

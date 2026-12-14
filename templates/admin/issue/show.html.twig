@@ -161,7 +161,7 @@
                 <div class="card-body">
                     <p class="font-weight-bold mb-2">
                         {{ issue.firstname }} {{ issue.lastname }}
-                        {% if not issue.creator %}<span class="badge badge-light border ml-1">sans compte</span>{% endif %}
+                        {% if not issue.creator %}<span class="badge badge-secondary ml-1">sans compte</span>{% endif %}
                     </p>
                     <p class="mb-1"><i class="fas fa-envelope text-muted mr-2"></i>{% if issue.email %}<a href="mailto:{{ issue.email }}">{{ issue.email }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</p>
                     <p class="mb-0"><i class="fas fa-phone text-muted mr-2"></i>{% if issue.phone %}<a href="tel:{{ issue.phone }}">{{ issue.phone }}</a>{% else %}<span class="text-muted">Non renseigné</span>{% endif %}</p>

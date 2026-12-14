@@ -1,0 +1,59 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}{{ 'admin.menu.issueCategoryList'|trans }}{% endblock %}
+
+{% block page_subtitle %}<p class="text-muted mb-0 mt-1">Types de problèmes proposés aux cyclistes</p>{% endblock %}
+
+{% block page_actions %}
+    <a href="{{ path('app_admin_category_new') }}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i>{{ 'admin.category.add'|trans }}</a>
+{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div class="card-body p-0">
+            {% if categories is empty %}
+                {{ ui.empty_state('Aucune catégorie.', 'fa-tags') }}
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 categories">
+                        <thead class="thead-light">
+                        <tr>
+                            <th class="pl-3">Libellé</th>
+                            <th>{{ 'admin.category.hint'|trans }}</th>
+                            <th>{{ 'admin.category.status'|trans }}</th>
+                            <th class="text-right pr-3"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for category in categories %}
+                            <tr class="{{ category.archived ? 'text-muted' }}">
+                                <td class="pl-3 font-weight-bold">
+                                    <i class="fas fa-tag mr-2 {{ category.archived ? '' : 'text-primary' }}"></i>{{ category.libelle }}
+                                    {% if category.heatmap %}<span class="badge badge-info ml-1">{{ 'admin.category.heatmapBadge'|trans }}</span>{% endif %}
+                                </td>
+                                <td class="small">{{ category.hint ?: '—' }}</td>
+                                <td>
+                                    {% if category.archived %}
+                                        <span class="badge badge-secondary">{{ 'admin.category.isArchived'|trans }}</span>
+                                    {% else %}
+                                        <span class="badge badge-success">Active</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right pr-3">
+                                    {% if not category.archived %}
+                                        <form method="post" action="{{ path('app_admin_category_delete', {id: category.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'admin.category.confirmDelete'|trans|e('js') }}');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-category' ~ category.id) }}">
+                                            <button class="btn btn-sm btn-outline-danger" title="Une catégorie déjà utilisée est archivée plutôt que supprimée"><i class="fas fa-trash-can mr-1"></i>{{ 'admin.category.delete'|trans }}</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

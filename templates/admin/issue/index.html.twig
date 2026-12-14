@@ -1,87 +1,119 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
 
 {% block title %}{{ 'admin.menu.reportList'|trans }}{% endblock %}
 
+{% block page_subtitle %}<p class="text-muted mb-0 mt-1">{{ issues|length }} cyclofiche{{ issues|length > 1 ? 's' }}{{ filter.city or filter.category or filter.state ? ' correspondant aux filtres' }}</p>{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-outline-secondary" href="{{ path('app_admin_issue_export', filter.toQuery) }}"><i class="fas fa-file-csv mr-1"></i>{{ 'admin.issue.filter.export'|trans }}</a>
+{% endblock %}
+
 {% block body %}
-    <h1>{{ 'admin.menu.reportList'|trans }}</h1>
+    <div class="card card-outline card-primary">
+        <div class="card-body pb-1">
+            <form method="get" class="issue-filters">
+                <div class="form-row">
+                    <div class="col-sm-6 col-lg-3 mb-2">
+                        <select name="state" class="form-control form-control-sm" aria-label="{{ 'admin.issue.state'|trans }}">
+                            <option value="">{{ 'admin.issue.filter.allStates'|trans }}</option>
+                            {% for state in states %}
+                                <option value="{{ state.value }}" {{ filter.state == state.value ? 'selected' }}>{{ state.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-2 mb-2">
+                        <select name="category" class="form-control form-control-sm" aria-label="{{ 'admin.issue.category'|trans }}">
+                            <option value="">{{ 'admin.issue.filter.allCategories'|trans }}</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {{ filter.category == category.id ? 'selected' }}>{{ category.libelle }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-2 mb-2">
+                        <select name="city" class="form-control form-control-sm" aria-label="Commune">
+                            <option value="">{{ 'admin.issue.filter.allCities'|trans }}</option>
+                            {% for city in cities %}
+                                <option value="{{ city }}" {{ filter.city == city ? 'selected' }}>{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-4 mb-2 d-flex">
+                        <select name="sort" class="form-control form-control-sm mr-1" aria-label="Tri">
+                            <option value="date" {{ filter.sort == 'date' ? 'selected' }}>{{ 'admin.issue.filter.sortDate'|trans }}</option>
+                            <option value="category" {{ filter.sort == 'category' ? 'selected' }}>{{ 'admin.issue.filter.sortCategory'|trans }}</option>
+                            <option value="votes" {{ filter.sort == 'votes' ? 'selected' }}>{{ 'admin.issue.filter.sortVotes'|trans }}</option>
+                        </select>
+                        <select name="direction" class="form-control form-control-sm" aria-label="Ordre">
+                            <option value="desc" {{ filter.direction == 'desc' ? 'selected' }}>{{ 'admin.issue.filter.newestFirst'|trans }}</option>
+                            <option value="asc" {{ filter.direction == 'asc' ? 'selected' }}>{{ 'admin.issue.filter.oldestFirst'|trans }}</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-1 mb-2 d-flex">
+                        <button class="btn btn-primary btn-sm flex-fill" title="{{ 'admin.issue.filter.apply'|trans }}"><i class="fas fa-filter"></i><span class="d-lg-none ml-1">{{ 'admin.issue.filter.apply'|trans }}</span></button>
+                        {% if filter.city or filter.category or filter.state %}
+                            <a class="btn btn-link btn-sm" href="{{ path('app_admin_issue_index') }}" title="Effacer les filtres"><i class="fas fa-xmark"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    <form method="get" class="form-inline mb-3 issue-filters">
-        <select name="city" class="form-control mr-2">
-            <option value="">{{ 'admin.issue.filter.allCities'|trans }}</option>
-            {% for city in cities %}
-                <option value="{{ city }}" {{ filter.city == city ? 'selected' }}>{{ city }}</option>
-            {% endfor %}
-        </select>
-        <select name="category" class="form-control mr-2">
-            <option value="">{{ 'admin.issue.filter.allCategories'|trans }}</option>
-            {% for category in categories %}
-                <option value="{{ category.id }}" {{ filter.category == category.id ? 'selected' }}>{{ category.libelle }}</option>
-            {% endfor %}
-        </select>
-        <select name="state" class="form-control mr-2">
-            <option value="">{{ 'admin.issue.filter.allStates'|trans }}</option>
-            {% for state in states %}
-                <option value="{{ state.value }}" {{ filter.state == state.value ? 'selected' }}>{{ state.label }}</option>
-            {% endfor %}
-        </select>
-        <select name="sort" class="form-control mr-2">
-            <option value="date" {{ filter.sort == 'date' ? 'selected' }}>{{ 'admin.issue.filter.sortDate'|trans }}</option>
-            <option value="category" {{ filter.sort == 'category' ? 'selected' }}>{{ 'admin.issue.filter.sortCategory'|trans }}</option>
-            <option value="votes" {{ filter.sort == 'votes' ? 'selected' }}>{{ 'admin.issue.filter.sortVotes'|trans }}</option>
-        </select>
-        <select name="direction" class="form-control mr-2">
-            <option value="desc" {{ filter.direction == 'desc' ? 'selected' }}>{{ 'admin.issue.filter.newestFirst'|trans }}</option>
-            <option value="asc" {{ filter.direction == 'asc' ? 'selected' }}>{{ 'admin.issue.filter.oldestFirst'|trans }}</option>
-        </select>
-        <button class="btn btn-primary mr-2">{{ 'admin.issue.filter.apply'|trans }}</button>
-        <a class="btn btn-secondary" href="{{ path('app_admin_issue_export', filter.toQuery) }}">{{ 'admin.issue.filter.export'|trans }}</a>
-    </form>
-
-    <div class="table-responsive">
-
-    <table class="table issues">
-        <thead>
-            <tr>
-                <th>{{ 'admin.issue.reference'|trans }}</th>
-                <th>{{ 'admin.issue.createdAt'|trans }}</th>
-                <th>{{ 'admin.issue.category'|trans }}</th>
-                <th>{{ 'admin.issue.state'|trans }}</th>
-                <th>{{ 'admin.issue.votes'|trans }}</th>
-                <th>{{ 'admin.issue.delays.waitingColumn'|trans }}</th>
-                <th>City</th>
-                <th>Address</th>
-                <th>User</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for issue in issues %}
-            <tr>
-                <td class="reference">{{ issue.reference }}</td>
-                <td>{{ issue.createdAt|date('d/m/Y') }}</td>
-                <td>{{ issue.category.libelle }}</td>
-                <td>{{ issue.stateLabel }}</td>
-                <td class="votes">{{ issue.voteCount }}</td>
-                <td>{{ issue.waitingFor ? issue.waitingDelay|duration : '' }}</td>
-                <td>{{ issue.city }}</td>
-                <td>{{ issue.address }}</td>
-                <td>
-                    {% if issue.creator %}
-                        {{ issue.creator.firstname }} {{ issue.creator.lastname }} (<a href="{{ path('app_admin_user_show', {'id': issue.creator.id}) }}">{{ 'admin.general.consult'|trans }}</a>)
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0 issues">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="pl-3">{{ 'admin.issue.reference'|trans }}</th>
+                            <th>{{ 'admin.issue.createdAt'|trans }}</th>
+                            <th style="min-width: 220px">Cyclofiche</th>
+                            <th>{{ 'admin.issue.state'|trans }}</th>
+                            <th class="text-center" title="{{ 'admin.issue.votes'|trans }}"><i class="fas fa-thumbs-up"></i></th>
+                            <th class="text-nowrap" title="{{ 'admin.issue.delays.waitingColumn'|trans }}">Attente</th>
+                            <th>Lieu</th>
+                            <th class="pr-3">Cycliste</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for issue in issues %}
+                        <tr data-href="{{ path('app_admin_issue_show', {'id': issue.id}) }}">
+                            <td class="pl-3 text-nowrap reference"><a href="{{ path('app_admin_issue_show', {'id': issue.id}) }}">{{ issue.reference }}</a></td>
+                            <td class="text-nowrap">{{ issue.createdAt|date('d/m/Y') }}</td>
+                            <td>
+                                <span class="font-weight-bold">{{ issue.title ?: issue.category.libelle }}</span>
+                                {% if issue.title %}<br><small class="text-muted">{{ issue.category.libelle }}</small>{% endif %}
+                            </td>
+                            <td>{{ ui.state_badge(issue, 'text-wrap text-left') }}</td>
+                            <td class="text-center votes">{{ issue.voteCount }}</td>
+                            <td class="text-nowrap">
+                                {% if issue.waitingFor %}<span class="text-warning font-weight-bold"><i class="far fa-clock mr-1"></i>{{ issue.waitingDelay|duration }}</span>{% endif %}
+                            </td>
+                            <td>
+                                {{ issue.city }}
+                                {% if issue.address|trim %}<br><small class="text-muted">{{ issue.address }}</small>{% endif %}
+                            </td>
+                            <td class="pr-3">
+                                {% if issue.creator %}
+                                    {% if is_granted('ROLE_MODERATOR') %}
+                                        <a href="{{ path('app_admin_user_show', {'id': issue.creator.id}) }}" title="Voir le compte">{{ issue.creator.firstname }} {{ issue.creator.lastname }}</a>
+                                    {% else %}
+                                        {{ issue.creator.firstname }} {{ issue.creator.lastname }}
+                                    {% endif %}
+                                {% else %}
+                                    {{ issue.firstname }} {{ issue.lastname }} <span class="badge badge-secondary">sans compte</span>
+                                {% endif %}
+                            </td>
+                        </tr>
                     {% else %}
-                        {{ issue.firstname }} {{ issue.lastname }}
-                    {% endif %}
-                </td>
-                <td>
-                    <a href="{{ path('app_admin_issue_show', {'id': issue.id }) }}">View</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="10">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+                        <tr>
+                            <td colspan="8">{{ ui.empty_state('Aucune cyclofiche ne correspond à ces critères.', 'fa-map-pin') }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 {% endblock %}

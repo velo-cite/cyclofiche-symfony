@@ -1,13 +1,9 @@
 {% extends 'admin/base.html.twig' %}
 
-{% block title %}Edit Organisation{% endblock %}
+{% block title %}Modifier « {{ organisation.libelle }} »{% endblock %}
 
 {% block body %}
-    <h1>Edit Organisation</h1>
-
-    {{ include('admin/organisation/_form.html.twig', {'button_label': 'Update'}) }}
-
-    <a href="{{ path('app_admin_organisation_index') }}">back to list</a>
+    {{ include('admin/_form_card.html.twig', {cancel_url: path('app_admin_organisation_show', {id: organisation.id})}) }}
 
     {{ include('admin/organisation/_delete_form.html.twig') }}
 {% endblock %}

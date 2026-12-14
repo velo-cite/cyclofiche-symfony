@@ -93,7 +93,7 @@ final class CategoryTest extends AppWebTestCase
         $this->adminLogin('moderateur@velo-cite.org');
 
         $crawler = $this->client->request('GET', '/admin/category/new');
-        $this->client->submit($crawler->selectButton('Save')->form([
+        $this->client->submit($crawler->selectButton('Créer la catégorie')->form([
             'issue_category_created[libelle]' => 'Chantiers',
             'issue_category_created[hint]' => "Merci de penser à prendre en photo l'arrêté affiché sur la barrière.",
         ]));

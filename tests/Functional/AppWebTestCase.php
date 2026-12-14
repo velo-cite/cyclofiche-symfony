@@ -139,7 +139,7 @@ abstract class AppWebTestCase extends WebTestCase
     protected function adminLogin(string $email, string $password = self::PASSWORD): void
     {
         $crawler = $this->client->request('GET', '/admin/login');
-        $this->client->submit($crawler->selectButton('Sign in')->form([
+        $this->client->submit($crawler->selectButton('Se connecter')->form([
             'email' => $email,
             'password' => $password,
         ]));

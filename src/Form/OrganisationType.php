@@ -13,7 +13,7 @@ class OrganisationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('libelle', TextType::class)
+            ->add('libelle', TextType::class, ['label' => 'Libellé'])
         ;
     }
 

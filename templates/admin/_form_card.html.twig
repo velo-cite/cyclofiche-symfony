@@ -1,0 +1,18 @@
+{#
+    Formulaire du back-office présenté dans une carte.
+    Variables : form, cancel_url, submit_label (défaut « Enregistrer »), submit_icon, intro (texte facultatif).
+#}
+{% form_theme form 'bootstrap_4_layout.html.twig' %}
+{{ form_start(form, {attr: {class: 'card card-outline card-primary admin-form', novalidate: 'novalidate'}}) }}
+    <div class="card-body">
+        {% if intro|default(false) %}
+            <div class="callout callout-info py-2 mb-3">{{ intro }}</div>
+        {% endif %}
+        {{ form_widget(form) }}
+    </div>
+    <div class="card-footer d-flex align-items-center">
+        <button class="btn btn-primary"><i class="fas {{ submit_icon|default('fa-check') }} mr-1"></i>{{ submit_label|default('Enregistrer') }}</button>
+        <a class="btn btn-link ml-2" href="{{ cancel_url }}">Annuler</a>
+    </div>
+{{ form_end(form) }}
+<style>.admin-form { max-width: 720px; }</style>

@@ -104,7 +104,7 @@ final class AdminTest extends AppWebTestCase
         $this->adminLogin('moderateur@velo-cite.org');
 
         $crawler = $this->client->request('GET', '/admin/moderator/new');
-        $this->client->submit($crawler->selectButton('Save')->form([
+        $this->client->submit($crawler->selectButton('Créer le modérateur')->form([
             'moderator[email]' => 'nouveau-modo@velo-cite.org',
             'moderator[firstname]' => 'Nouveau',
             'moderator[lastname]' => 'Modo',
@@ -126,7 +126,7 @@ final class AdminTest extends AppWebTestCase
         $this->adminLogin('moderateur@velo-cite.org');
 
         $crawler = $this->client->request('GET', '/admin/organisation/user/'.$organisation->getId().'/new');
-        $this->client->submit($crawler->selectButton('Save')->form([
+        $this->client->submit($crawler->selectButton("Ajouter l'agent")->form([
             'organisation_user_added[email]' => 'agent@gironde.fr',
             'organisation_user_added[firstname]' => 'Agent',
             'organisation_user_added[lastname]' => 'Gironde',
@@ -144,7 +144,7 @@ final class AdminTest extends AppWebTestCase
         $this->adminLogin('moderateur@velo-cite.org');
 
         $crawler = $this->client->request('GET', '/admin/user/new');
-        $this->client->submit($crawler->selectButton('Save')->form([
+        $this->client->submit($crawler->selectButton("Créer l'utilisateur")->form([
             'user[email]' => 'cree-par-admin@example.com',
             'user[firstname]' => 'Jeanne',
             'user[lastname]' => 'Vélo',
@@ -165,7 +165,7 @@ final class AdminTest extends AppWebTestCase
         $this->adminLogin('moderateur@velo-cite.org');
 
         $crawler = $this->client->request('GET', '/admin/organisation/new');
-        $this->client->submit($crawler->selectButton('Save')->form(['organisation[libelle]' => 'Mérignac']));
+        $this->client->submit($crawler->selectButton("Créer l'organisation")->form(['organisation[libelle]' => 'Mérignac']));
         self::assertResponseRedirects('/admin/organisation');
 
         $organisation = $this->em->getRepository(Organisation::class)->findOneBy(['libelle' => 'Mérignac']);
@@ -175,12 +175,12 @@ final class AdminTest extends AppWebTestCase
         self::assertResponseIsSuccessful();
 
         $crawler = $this->client->request('GET', '/admin/organisation/'.$organisation->getId().'/edit');
-        $this->client->submit($crawler->selectButton('Update')->form(['organisation[libelle]' => 'Pessac']));
+        $this->client->submit($crawler->selectButton('Enregistrer')->form(['organisation[libelle]' => 'Pessac']));
         self::assertResponseRedirects('/admin/organisation');
         self::assertSame('Pessac', $this->reload($organisation)->getLibelle());
 
         $crawler = $this->client->request('GET', '/admin/organisation/'.$organisation->getId().'/edit');
-        $this->client->submit($crawler->selectButton('Delete')->form());
+        $this->client->submit($crawler->selectButton('Supprimer')->form());
         self::assertResponseRedirects('/admin/organisation');
         self::assertSame(0, $this->em->getRepository(Organisation::class)->count([]));
     }
@@ -191,7 +191,7 @@ final class AdminTest extends AppWebTestCase
         $this->adminLogin('moderateur@velo-cite.org');
 
         $crawler = $this->client->request('GET', '/admin/category/new');
-        $this->client->submit($crawler->selectButton('Save')->form(['issue_category_created[libelle]' => 'Éclairage']));
+        $this->client->submit($crawler->selectButton('Créer la catégorie')->form(['issue_category_created[libelle]' => 'Éclairage']));
 
         self::assertResponseRedirects('/admin/category');
         self::assertNotNull($this->em->getRepository(IssueCategory::class)->findOneBy(['libelle' => 'Éclairage']));

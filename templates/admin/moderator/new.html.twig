@@ -1,11 +1,7 @@
 {% extends 'admin/base.html.twig' %}
 
-{% block title %}New Moderator{% endblock %}
+{% block title %}Nouveau modérateur{% endblock %}
 
 {% block body %}
-    <h1>Create new Moderator</h1>
-
-    {{ include('admin/user/_form.html.twig') }}
-
-    <a href="{{ path('app_admin_moderator_index') }}">back to list</a>
+    {{ include('admin/_form_card.html.twig', {cancel_url: path('app_admin_moderator_index'), submit_label: 'Créer le modérateur', submit_icon: 'fa-user-shield', intro: "Un email de création de compte lui est envoyé : il ou elle choisit son mot de passe avec « Mot de passe oublié »."}) }}
 {% endblock %}

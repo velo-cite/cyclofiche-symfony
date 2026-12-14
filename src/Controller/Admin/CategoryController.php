@@ -23,7 +23,7 @@ final class CategoryController extends AbstractController
     #[Route('/category', name: 'app_admin_category_index')]
     public function index(IssueCategoryRepository $categoryRepository): Response
     {
-        return $this->render('category/index.html.twig', [
+        return $this->render('admin/category/index.html.twig', [
             'categories' => $categoryRepository->findAll(),
         ]);
     }

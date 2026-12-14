@@ -1,43 +1,49 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
 
-{% block title %}User index{% endblock %}
+{% block title %}{{ 'admin.menu.userList'|trans }}{% endblock %}
+
+{% block page_subtitle %}<p class="text-muted mb-0 mt-1">{{ users|length }} compte{{ users|length > 1 ? 's' }} de cyclistes</p>{% endblock %}
+
+{% block page_actions %}
+    <a href="{{ path('app_admin_user_new') }}" class="btn btn-primary"><i class="fas fa-user-plus mr-1"></i>Nouvel utilisateur</a>
+{% endblock %}
 
 {% block body %}
-    <h1>User index</h1>
-
-    <div class="table-responsive">
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Email</th>
-                <th>Firstname</th>
-                <th>Lastname</th>
-                <th>Phone</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for user in users %}
-            <tr>
-                <td>{{ user.id }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.firstname }}</td>
-                <td>{{ user.lastname }}</td>
-                <td>{{ user.phone }}</td>
-                <td>
-                    <a href="{{ path('app_admin_user_show', {'id': user.id}) }}">show</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="8">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="card">
+        <div class="card-body p-0">
+            {% if users is empty %}
+                {{ ui.empty_state('Aucun utilisateur.', 'fa-users') }}
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 users">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="pl-3">Nom</th>
+                                <th>Email</th>
+                                <th>Téléphone</th>
+                                <th>Compte</th>
+                                <th class="text-right pr-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for user in users %}
+                            <tr data-href="{{ path('app_admin_user_show', {'id': user.id}) }}">
+                                <td class="pl-3 font-weight-bold">{{ user.firstname }} {{ user.lastname }}</td>
+                                <td>{{ user.email }}</td>
+                                <td class="text-nowrap">{{ user.phone ?: '—' }}</td>
+                                <td>
+                                    {% if user.verified %}<span class="badge badge-success">vérifié</span>{% else %}<span class="badge badge-warning">non vérifié</span>{% endif %}
+                                </td>
+                                <td class="text-right pr-3 text-nowrap">
+                                    <a href="{{ path('app_admin_user_show', {'id': user.id}) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye mr-1"></i>{{ 'admin.general.consult'|trans }}</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
     </div>
-
-    <a href="{{ path('app_admin_user_new') }}">Create new</a>
 {% endblock %}

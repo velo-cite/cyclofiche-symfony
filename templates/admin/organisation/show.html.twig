@@ -1,61 +1,47 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
 
-{% block title %}Organisation{% endblock %}
+{% block title %}{{ organisation.libelle }}{% endblock %}
+
+{% block page_subtitle %}<p class="text-muted mb-0 mt-1"><a href="{{ path('app_admin_organisation_index') }}">Organisations</a> › {{ organisation.libelle }}</p>{% endblock %}
+
+{% block page_actions %}
+    <a href="{{ path('app_admin_organisation_edit', {'id': organisation.id}) }}" class="btn btn-outline-secondary"><i class="fas fa-pen mr-1"></i>Modifier</a>
+{% endblock %}
 
 {% block body %}
-    <h1>Organisation</h1>
-
-    <div class="table-responsive">
-
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ organisation.id }}</td>
-            </tr>
-            <tr>
-                <th>Libelle</th>
-                <td>{{ organisation.libelle }}</td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="card card-outline card-primary">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-id-badge mr-1"></i> Agents <span class="badge badge-primary ml-1">{{ organisation_users|length }}</span></h2>
+            <div class="card-tools">
+                <a href="{{ path('app_admin_organisation_user_new', {'organisation': organisation.id}) }}" class="btn btn-sm btn-primary"><i class="fas fa-user-plus mr-1"></i>Ajouter un agent</a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if organisation_users is empty %}
+                {{ ui.empty_state("Aucun agent : ajoutez-en un pour qu'il puisse suivre les cyclofiches transmises.", 'fa-id-badge') }}
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 organisation-users">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="pl-3">Nom</th>
+                                <th class="pr-3">Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for organisation_user in organisation_users %}
+                            <tr>
+                                <td class="pl-3 font-weight-bold">{{ organisation_user.firstname }} {{ organisation_user.lastname }}</td>
+                                <td class="pr-3"><a href="mailto:{{ organisation_user.email }}">{{ organisation_user.email }}</a></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
     </div>
-    <a href="{{ path('app_admin_organisation_edit', {'id': organisation.id}) }}">edit</a>
-
-    <h1>OrganisationUser index</h1>
-
-    <div class="table-responsive">
-
-    <table class="table">
-        <thead>
-        <tr>
-            <th>Id</th>
-            <th>Email</th>
-            <th>Firstname</th>
-            <th>Lastname</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% for organisation_user in organisation_users %}
-            <tr>
-                <td>{{ organisation_user.id }}</td>
-                <td>{{ organisation_user.email }}</td>
-                <td>{{ organisation_user.firstname }}</td>
-                <td>{{ organisation_user.lastname }}</td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="7">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-    </div>
-    <a href="{{ path('app_admin_organisation_user_new', {'organisation' : organisation.id }) }}">Create new</a>
-
-
-    <a href="{{ path('app_admin_organisation_index') }}">back to list</a>
-
 
     {{ include('admin/organisation/_delete_form.html.twig') }}
 {% endblock %}

@@ -183,5 +183,19 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   (créées connecté ou avec son email), en couleur selon le statut (rouge en cours, vert résolu, gris refusé),
   et leur liste. Les fiches sans position sont dans la liste mais pas sur la carte.
 - ⚠️ Constaté au passage : `assets/admin.js` importe `@admin-lte/dist/css/adminlte.min.css` (chemin invalide), ce
-  qui fait échouer tout le script du back-office (AdminLTE JS non chargé : menus repliables, etc.). Non corrigé :
-  le corriger chargerait aussi Bootstrap 5 / AdminLTE 4 bêta par-dessus le CSS actuel. ➜ À traiter à part.
+  qui fait échouer tout le script du back-office (AdminLTE JS non chargé). Non corrigé : le corriger chargerait aussi
+  AdminLTE 4 bêta par-dessus le CSS actuel (AdminLTE 3.2 / Bootstrap 4.6). L'importmap charge déjà le CSS
+  Bootstrap 5 (liens soulignés, `badge-light` illisible : contournés). Le menu latéral mobile est ouvert par un
+  petit script dans `admin/base.html.twig`. ➜ À traiter à part : choisir une seule version (AdminLTE 3 ou 4).
+
+## Back-office : rendu
+
+- Toutes les pages sont en français, en cartes AdminLTE, avec en-tête (titre, sous-titre, bouton d'action),
+  menu latéral avec page active, lignes de tableau cliquables, états vides.
+- Tableau de bord : « À traiter en priorité » = les plus anciennes à modérer (modérateurs) ou transmises
+  (Métropole). ➜ Autre critère souhaité (ex. nombre de soutiens) ?
+- Formulaires : thème Bootstrap 4 (le thème global Bootstrap 5 reste pour les pages publiques de
+  réinitialisation du mot de passe), libellés en français.
+- Supprimé : `admin/moderator/show.html.twig` (aucune route ne l'utilisait).
+- Corrigé : la page « nouvelle catégorie » renvoyait vers la liste des organisations.
+

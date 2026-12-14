@@ -13,3 +13,18 @@
         <span class="badge badge-info mr-1">{{ labels[role] ?? role }}</span>
     {%- endfor -%}
 {%- endmacro %}
+
+{# Entrée du menu latéral #}
+{% macro nav_item(label, url, icon, active) %}
+    <li class="nav-item">
+        <a href="{{ url }}" class="nav-link{{ active ? ' active' }}">
+            <i class="nav-icon fas {{ icon }}"></i>
+            <p>{{ label }}</p>
+        </a>
+    </li>
+{%- endmacro %}
+
+{# État vide d'une liste #}
+{% macro empty_state(message, icon = 'fa-folder-open') %}
+    <div class="empty-state"><i class="fas {{ icon }}"></i>{{ message }}</div>
+{%- endmacro %}

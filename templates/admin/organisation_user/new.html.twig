@@ -1,11 +1,7 @@
 {% extends 'admin/base.html.twig' %}
 
-{% block title %}New OrganisationUser{% endblock %}
+{% block title %}Nouvel agent — {{ organisation.libelle }}{% endblock %}
 
 {% block body %}
-    <h1>Create new OrganisationUser</h1>
-
-    {{ include('admin/organisation_user/_form.html.twig') }}
-
-    <a href="{{ path('app_admin_organisation_show', {'id' : organisation.id }) }}">back to list</a>
+    {{ include('admin/_form_card.html.twig', {cancel_url: path('app_admin_organisation_show', {id: organisation.id}), submit_label: "Ajouter l'agent", submit_icon: 'fa-user-plus', intro: "L'agent n'accède qu'aux cyclofiches transmises au service compétent. Un email de création de compte lui est envoyé : il ou elle choisit son mot de passe avec « Mot de passe oublié »."}) }}
 {% endblock %}

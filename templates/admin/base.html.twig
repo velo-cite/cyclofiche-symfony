@@ -1,3 +1,4 @@
+{% import 'admin/_macros.html.twig' as ui %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,8 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Admin{% endblock %} | Cyclofiche</title>
 
-    <!-- Ionicons -->
-    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
     <!-- Theme style -->
     <link rel="stylesheet" href="/css/adminlte.min.css"/>
 
@@ -17,6 +16,17 @@
     {% block javascripts %}
         {% block importmap %}{{ importmap('admin') }}{% endblock %}
     {% endblock %}
+    <style>
+        .content-header h1 { font-size: 1.6rem; }
+        .card-title { font-size: 1.05rem; }
+        .table td, .table th { vertical-align: middle; }
+        .table-hover tbody tr[data-href] { cursor: pointer; }
+        /* le CSS Bootstrap 5 chargé par l'importmap souligne tous les liens : on rétablit le rendu AdminLTE */
+        .brand-link, .main-sidebar a, .main-header a, .btn, .small-box-footer, .nav-link, .card-tools a { text-decoration: none !important; }
+        .empty-state { color: #6c757d; text-align: center; padding: 2rem 1rem; }
+        .empty-state i { font-size: 2rem; display: block; margin-bottom: .5rem; opacity: .5; }
+    </style>
+</head>
 <body class="hold-transition sidebar-mini layout-fixed">
 <div class="wrapper">
     <!-- Navbar -->
@@ -24,9 +34,22 @@
         <!-- Left navbar links -->
         <ul class="navbar-nav">
             <li class="nav-item">
-                <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Menu"><i class="fas fa-bars"></i></a>
             </li>
         </ul>
+        {% if app.user %}
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item d-none d-sm-block">
+                    <a class="nav-link" href="{{ path('app_home') }}" target="_blank" rel="noopener" title="Ouvrir l'application des cyclistes"><i class="fas fa-map-location-dot mr-1"></i>Carte publique</a>
+                </li>
+                <li class="nav-item">
+                    <span class="nav-link text-dark"><i class="fas fa-circle-user mr-1"></i><span class="d-none d-md-inline">{{ app.user.firstname }} {{ app.user.lastname }}</span></span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('admin_logout') }}" title="{{ 'admin.menu.logoutList'|trans }}"><i class="fas fa-right-from-bracket"></i></a>
+                </li>
+            </ul>
+        {% endif %}
     </nav>
     <!-- /.navbar -->
 
@@ -34,74 +57,27 @@
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <!-- Brand Logo -->
         <a href="{{ path('app_admin_index') }}" class="brand-link">
-
-{#            <img src="dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">#}
-            <span class="brand-text font-weight-light">Cyclofiche</span>
+            <span class="brand-image d-inline-flex align-items-center justify-content-center rounded-circle bg-white text-primary elevation-2" style="width: 33px; height: 33px; opacity: 1;"><i class="fas fa-bicycle"></i></span>
+            <span class="brand-text font-weight-bold">Cyclofiche</span>
         </a>
 
         {% if app.user %}
         <!-- Sidebar -->
         <div class="sidebar">
-            <!-- Sidebar user panel (optional) -->
-            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-                <div class="info">
-                    <i class="nav-icon fas fa-user"></i> {% if app.user %}{{ app.user.firstname }} {{ app.user.lastname }}{% endif %}
-                </div>
-            </div>
-
-            <!-- Sidebar Menu -->
-            <nav class="mt-2">
-                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
-                    <li class="nav-item">
-                        <a href="{{ path('app_admin_issue_index') }}" class="nav-link">
-                            <i class="nav-icon fas fa-eye"></i>
-                            <p>
-                                {{ 'admin.menu.reportList'|trans }}
-                            </p>
-                        </a>
-                    </li>
+            {% set route = app.request.attributes.get('_route') ?? '' %}
+            <nav class="mt-3">
+                <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+                    {{ ui.nav_item('Tableau de bord', path('app_admin_index'), 'fa-gauge-high', route == 'app_admin_index') }}
+                    {{ ui.nav_item('admin.menu.reportList'|trans, path('app_admin_issue_index'), 'fa-map-pin', route starts with 'app_admin_issue') }}
                     {% if is_granted('ROLE_MODERATOR') %}
-                        <li class="nav-item">
-                            <a href="{{ path('app_admin_user_index') }}" class="nav-link">
-                                <i class="nav-icon fas fa-users-line"></i>
-                                <p>
-                                    {{ 'admin.menu.userList'|trans }}
-                                </p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ path('app_admin_moderator_index') }}" class="nav-link">
-                                <i class="nav-icon fas fa-users-line"></i>
-                                <p>
-                                    {{ 'admin.menu.moderatorList'|trans }}
-                                </p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ path('app_admin_organisation_index') }}" class="nav-link">
-                                <i class="nav-icon fas fa-people-group"></i>
-                                <p>
-                                    {{ 'admin.menu.organisationList'|trans }}
-                                </p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ path('app_admin_category_index') }}" class="nav-link">
-                                <i class="nav-icon fas fa-layer-group"></i>
-                                <p>
-                                    {{ 'admin.menu.issueCategoryList'|trans }}
-                                </p>
-                            </a>
-                        </li>
+                        <li class="nav-header">ADMINISTRATION</li>
+                        {{ ui.nav_item('admin.menu.userList'|trans, path('app_admin_user_index'), 'fa-users', route starts with 'app_admin_user') }}
+                        {{ ui.nav_item('admin.menu.moderatorList'|trans, path('app_admin_moderator_index'), 'fa-user-shield', route starts with 'app_admin_moderator') }}
+                        {{ ui.nav_item('admin.menu.organisationList'|trans, path('app_admin_organisation_index'), 'fa-building', route starts with 'app_admin_organisation') }}
+                        {{ ui.nav_item('admin.menu.issueCategoryList'|trans, path('app_admin_category_index'), 'fa-tags', route starts with 'app_admin_category') }}
                     {% endif %}
-                    <li class="nav-item">
-                        <a href="{{ path('admin_logout') }}" class="nav-link">
-                            <i class="nav-icon fas fa-sign-out"></i>
-                            <p>
-                                {{ 'admin.menu.logoutList'|trans }}
-                            </p>
-                        </a>
-                    </li>
+                    <li class="nav-header"></li>
+                    {{ ui.nav_item('admin.menu.logoutList'|trans, path('admin_logout'), 'fa-right-from-bracket', false) }}
                 </ul>
             </nav>
             <!-- /.sidebar-menu -->
@@ -116,18 +92,14 @@
         {% block page_header %}
         <div class="content-header">
             <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1 class="m-0">Dashboard</h1>
-                    </div><!-- /.col -->
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">Home</a></li>
-                            <li class="breadcrumb-item active">Dashboard v1</li>
-                        </ol>
-                    </div><!-- /.col -->
-                </div><!-- /.row -->
-            </div><!-- /.container-fluid -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between">
+                    <div class="mb-2">
+                        <h1 class="m-0">{% block page_title %}{{ block('title') }}{% endblock %}</h1>
+                        {% block page_subtitle %}{% endblock %}
+                    </div>
+                    <div class="mb-2">{% block page_actions %}{% endblock %}</div>
+                </div>
+            </div>
         </div>
         {% endblock %}
         <!-- /.content-header -->
@@ -137,7 +109,11 @@
             <div class="container-fluid">
                 {% for type, messages in app.flashes %}
                     {% for message in messages %}
-                        <div class="alert alert-{{ type == 'error' ? 'danger' : type }}">{{ message }}</div>
+                        {% set tone = type == 'error' ? 'danger' : type %}
+                        <div class="alert alert-{{ tone }} alert-dismissible" role="alert">
+                            <button type="button" class="close" aria-label="Fermer" onclick="this.parentElement.remove()">&times;</button>
+                            <i class="icon fas {{ tone == 'success' ? 'fa-check' : (tone == 'danger' ? 'fa-triangle-exclamation' : 'fa-info-circle') }}"></i>{{ message }}
+                        </div>
                     {% endfor %}
                 {% endfor %}
                 {% block body %}
@@ -148,7 +124,7 @@
     </div>
     <!-- /.content-wrapper -->
     <footer class="main-footer">
-        <strong><a href="https://velo-cite.org">Velo-Cité</a></strong>
+        <strong><a href="https://velo-cite.org">Vélo-Cité</a></strong> · Cyclofiche
         <div class="float-right d-none d-sm-inline-block">
             <b>Version</b> alpha
         </div>
@@ -161,5 +137,31 @@
     <!-- /.control-sidebar -->
 </div>
 <!-- ./wrapper -->
+<script>
+    // Ouverture / fermeture du menu latéral (le JS d'AdminLTE n'est pas chargé, cf. QUESTIONS.md)
+    document.querySelectorAll('[data-widget="pushmenu"]').forEach((button) => button.addEventListener('click', (event) => {
+        event.preventDefault();
+        const body = document.body;
+        if (window.innerWidth < 992) {
+            body.classList.toggle('sidebar-open');
+            body.classList.remove('sidebar-collapse');
+        } else {
+            body.classList.toggle('sidebar-collapse');
+        }
+    }));
+    // lignes de tableau cliquables (data-href), sans gêner les liens et boutons qu'elles contiennent
+    document.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-href]');
+        if (row && !event.target.closest('a, button, input, select, form')) {
+            window.location.href = row.dataset.href;
+        }
+    });
+    // clic hors du menu ouvert sur mobile : on le referme
+    document.addEventListener('click', (event) => {
+        if (document.body.classList.contains('sidebar-open') && !event.target.closest('.main-sidebar, [data-widget="pushmenu"]')) {
+            document.body.classList.remove('sidebar-open');
+        }
+    });
+</script>
 </body>
 </html>

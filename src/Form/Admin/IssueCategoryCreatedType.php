@@ -15,7 +15,7 @@ class IssueCategoryCreatedType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('libelle', TextType::class)
+            ->add('libelle', TextType::class, ['label' => 'Libellé'])
             ->add('hint', TextareaType::class, [
                 'label' => 'admin.category.hint',
                 'required' => false,
