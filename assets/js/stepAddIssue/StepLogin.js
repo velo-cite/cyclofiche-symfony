@@ -1,119 +1,203 @@
 import singletonFlashBag from "../form/flashbag.js";
 import LoaderManager from "../LoaderManager.js";
 
+/**
+ * Première étape du signalement : qui signale ?
+ *  - « Se connecter » : compte existant (avec « Mot de passe oublié »)
+ *  - « Créer mon compte » : inscription ; tant que l'email n'est pas confirmé, la fiche part avec les
+ *    coordonnées saisies (elle apparaîtra dans « Mes cyclofiches », rattachée par l'email)
+ *  - « Continuer sans compte » : prénom, nom, email (téléphone facultatif)
+ *
+ * « Suivant › » exécute l'action du choix (connexion, inscription, contrôle des coordonnées).
+ */
 class StepLogin {
     /**
      * @param {ApiClient} api
+     * @param {function(): Promise<boolean>} afterLogin appelée après connexion ; false bloque la suite
      */
-    constructor(api, callbackOnSuccess) {
+    constructor(api, afterLogin = async () => true) {
         this.api = api;
-        this.callbackOnSuccess = callbackOnSuccess;
+        this.afterLogin = afterLogin;
+        this.mode = null;
         this.element = document.createElement("div");
         this.element.classList.add("step");
 
         this.element.innerHTML = `
-      <h2 class="text-xl font-semibold mb-4">Connexion</h2>
-      <p class="mb-4">Souhaitez-vous vous connecter ou saisir vos informations personnelles ?</p>
+      <h2 class="text-xl font-semibold mb-1">Vos coordonnées</h2>
+      <p class="mb-4 text-sm opacity-90">Elles permettent de vous tenir informé·e du suivi. Elles ne sont jamais affichées publiquement.</p>
 
-      <div id="loginBloc" class="mb-4">
-        <button type="button" id="loginBtn" class="btn w-full bg-green-600 hover:bg-green-700">Se connecter</button>
-
-        <div id="loginForm" class="mt-6 hidden space-y-3">
-          <input name="loginEmail" type="email" placeholder="Email" class="input" />
-          <input name="loginPassword" type="password" placeholder="Password" class="input" />
-          <button type="button" id="validateLogin" class="btn w-full bg-blue-500 hover:bg-blue-600">Valider</button>
-        </div>
+      <div class="grid gap-2 mb-4" role="radiogroup">
+        <button type="button" data-mode="login" role="radio" class="identity-choice">J'ai déjà un compte</button>
+        <button type="button" data-mode="signup" role="radio" class="identity-choice">Créer mon compte</button>
+        <button type="button" data-mode="guest" role="radio" class="identity-choice">Continuer sans compte</button>
       </div>
 
-      <hr class="mb-4">
-
-      <div class="space-y-4">
-        <button type="button" id="manualEntryBtn" class="btn w-full">Saisir mes informations personnelles</button>
+      <div data-panel="login" class="hidden space-y-3">
+        <input name="loginEmail" type="email" placeholder="Email" autocomplete="username" class="input" />
+        <input name="loginPassword" type="password" placeholder="Mot de passe" autocomplete="current-password" class="input" />
+        <button type="button" data-forgot class="underline text-sm">Mot de passe oublié ?</button>
       </div>
 
-      <div id="manualInfoForm" class="mt-6 hidden space-y-3">
-        <input name="email" type="email" placeholder="Email" class="input" />
-        <input name="phone" type="tel" placeholder="Téléphone" class="input" />
-        <input name="firstname" type="text" placeholder="Prénom" class="input" />
-        <input name="lastname" type="text" placeholder="Nom" class="input" />
-        <button type="button" id="validateManualInfoForm" class="btn w-full bg-blue-500 hover:bg-blue-600">Valider</button>
+      <div data-panel="signup" class="hidden space-y-3">
+        <input name="signupFirstname" type="text" placeholder="Prénom" autocomplete="given-name" class="input" />
+        <input name="signupLastname" type="text" placeholder="Nom" autocomplete="family-name" class="input" />
+        <input name="signupEmail" type="email" placeholder="Email" autocomplete="email" class="input" />
+        <input name="signupPhone" type="tel" placeholder="Téléphone" autocomplete="tel" class="input" />
+        <input name="signupPassword" type="password" placeholder="Mot de passe" autocomplete="new-password" class="input" />
+        <input name="signupPasswordRepeated" type="password" placeholder="Mot de passe (confirmation)" autocomplete="new-password" class="input" />
+        <p class="text-sm opacity-90">Un email de confirmation vous sera envoyé.</p>
+      </div>
+
+      <div data-panel="guest" class="hidden space-y-3">
+        <input name="firstname" type="text" placeholder="Prénom" autocomplete="given-name" class="input" />
+        <input name="lastname" type="text" placeholder="Nom" autocomplete="family-name" class="input" />
+        <input name="email" type="email" placeholder="Email" autocomplete="email" class="input" />
+        <input name="phone" type="tel" placeholder="Téléphone (facultatif)" autocomplete="tel" class="input" />
       </div>
     `;
 
-        this.loginBtn = this.element.querySelector("#loginBtn");
-        this.manualEntryBtn = this.element.querySelector("#manualEntryBtn");
-        this.loginForm = this.element.querySelector("#loginForm");
-        this.manualForm = this.element.querySelector("#manualInfoForm");
-        this.validateLogin = this.element.querySelector("#validateLogin");
-
-        this._bindEvents();
         this.flashbag = singletonFlashBag.getInstance();
         this.loader = new LoaderManager("Connexion en cours...");
+
+        this.element.querySelectorAll("[data-mode]").forEach(btn =>
+            btn.addEventListener("click", () => this.setMode(btn.dataset.mode))
+        );
+        this.element.querySelector("[data-forgot]").addEventListener("click", () => this.forgotPassword());
     }
 
-    _bindEvents() {
-        const that = this;
-        this.validateLogin?.addEventListener("click", async () => {
-            const email = this.loginForm.querySelector("[name='loginEmail']").value.trim();
-            const password = this.loginForm.querySelector("[name='loginPassword']").value.trim();
+    field(name) {
+        return this.element.querySelector(`[name='${name}']`);
+    }
 
-            that.loader.show();
-            this.api.login(email, password)
-                .then(function () {
-                    that.loader.hide();
-                    that.flashbag.success('Connexion réussie');
-                    that.callbackOnSuccess();
-                })
-                .catch(function (reason) {
-                    that.loader.hide();
-                    that.flashbag.error(reason);
-                })
-            ;
-        });
+    value(name) {
+        return this.field(name).value.trim();
+    }
 
-        this.loginBtn?.addEventListener("click", () => {
-            this.loginBtn.classList.add("hidden");
-            this.loginForm.classList.remove("hidden");
-            this.manualEntryBtn.classList.remove("hidden");
-            this.manualForm.classList.add("hidden");
+    setMode(mode) {
+        this.mode = mode;
+        this.element.querySelectorAll("[data-mode]").forEach(btn => {
+            const active = btn.dataset.mode === mode;
+            btn.classList.toggle("is-active", active);
+            btn.setAttribute("aria-checked", active ? "true" : "false");
         });
-
-        this.manualEntryBtn?.addEventListener("click", () => {
-            this.loginBtn.classList.remove("hidden");
-            this.loginForm.classList.add("hidden");
-            this.manualEntryBtn.classList.add("hidden");
-            this.manualForm.classList.remove("hidden");
-        });
+        this.element.querySelectorAll("[data-panel]").forEach(panel =>
+            panel.classList.toggle("hidden", panel.dataset.panel !== mode)
+        );
+        this.element.querySelector(`[data-panel='${mode}'] input`)?.focus();
     }
 
     shouldBeSkip() {
         return this.api.isLogged();
     }
 
+    /** Action de « Suivant › ». */
+    async onNext() {
+        switch (this.mode) {
+            case "login": return this.login();
+            case "signup": return this.signup();
+            case "guest": return this.validateGuest();
+            default:
+                this.flashbag.error("Choisissez comment vous souhaitez signaler : avec votre compte, en créant un compte ou sans compte.");
+                return false;
+        }
+    }
+
+    async login() {
+        const email = this.value("loginEmail");
+        const password = this.field("loginPassword").value;
+        if (!email || !password) {
+            this.flashbag.error("Saisissez votre email et votre mot de passe.");
+            return false;
+        }
+        this.loader.show();
+        try {
+            await this.api.login(email, password);
+        } catch (reason) {
+            this.flashbag.error(reason.message || reason);
+            return false;
+        } finally {
+            this.loader.hide();
+        }
+        this.flashbag.success("Connexion réussie");
+        return this.afterLogin();
+    }
+
+    async forgotPassword() {
+        const email = this.value("loginEmail");
+        if (!email) {
+            this.flashbag.error("Saisissez votre email, puis cliquez sur « Mot de passe oublié ? ».");
+            return;
+        }
+        try {
+            const data = await this.api.requestPasswordReset(email);
+            this.flashbag.success(data.message || "Un email de réinitialisation vous a été envoyé.");
+        } catch (e) {
+            this.flashbag.error(e.message);
+        }
+    }
+
+    async signup() {
+        const firstname = this.value("signupFirstname");
+        const lastname = this.value("signupLastname");
+        const email = this.value("signupEmail");
+        const phone = this.value("signupPhone");
+        const password = this.field("signupPassword").value;
+
+        if (!firstname || !lastname || !email || !phone || !password) {
+            this.flashbag.error("Tous les champs sont obligatoires pour créer un compte.");
+            return false;
+        }
+        if (password !== this.field("signupPasswordRepeated").value) {
+            this.flashbag.error("Les 2 mots de passe sont différents.");
+            return false;
+        }
+
+        this.loader.show();
+        try {
+            await this.api.signIn(firstname, lastname, email, phone, password);
+        } catch (e) {
+            this.flashbag.error(e.message || "Une erreur est survenue");
+            return false;
+        } finally {
+            this.loader.hide();
+        }
+
+        // Compte pas encore confirmé : la fiche part avec ces coordonnées
+        this.field("firstname").value = firstname;
+        this.field("lastname").value = lastname;
+        this.field("email").value = email;
+        this.field("phone").value = phone;
+        this.setMode("guest");
+        this.flashbag.success("Compte créé ! Confirmez votre email avec le lien reçu. Votre signalement sera envoyé avec ces coordonnées et apparaîtra dans « Mes cyclofiches ».");
+        return true;
+    }
+
+    validateGuest() {
+        const missing = ["firstname", "lastname", "email"].some(name => this.value(name) === "");
+        if (missing) {
+            this.flashbag.error("Prénom, nom et email sont obligatoires.");
+            return false;
+        }
+        if (!this.field("email").checkValidity()) {
+            this.flashbag.error("L'adresse email n'est pas valide.");
+            return false;
+        }
+        return true;
+    }
+
+    /** L'étape a été faite (connexion, inscription ou coordonnées) : le stepper peut revenir dessus. */
     validate() {
-        if (!this.loginForm.classList.contains("hidden")) {
-            const email = this.loginForm.querySelector("[name='loginEmail']").value.trim();
-            const password = this.loginForm.querySelector("[name='loginPassword']").value.trim();
-            return email !== "" && password !== "";
-        }
-
-        if (!this.manualForm.classList.contains("hidden")) {
-            const requiredFields = ["email", "phone", "firstname", "lastname"];
-            return requiredFields.every(name =>
-                this.manualForm.querySelector(`[name='${name}']`).value.trim() !== ""
-            );
-        }
-
-        return false;
+        return this.mode === "guest" ? this.validateGuest() : this.api.isLogged();
     }
 
     reset() {
-        this.element.querySelectorAll("input").forEach(input => {
-            if (input.type === "checkbox") input.checked = false;
-            else input.value = "";
+        this.element.querySelectorAll("input").forEach(input => { input.value = ""; });
+        this.mode = null;
+        this.element.querySelectorAll("[data-mode]").forEach(btn => {
+            btn.classList.remove("is-active");
+            btn.setAttribute("aria-checked", "false");
         });
-        this.loginForm.classList.add("hidden");
-        this.manualForm.classList.add("hidden");
+        this.element.querySelectorAll("[data-panel]").forEach(panel => panel.classList.add("hidden"));
     }
 
     show() {

@@ -28,9 +28,9 @@ export class ApiClient {
             body: JSON.stringify({ email, firstname, lastname, phone, password }),
         });
 
-        const data = await response.json();
-        if (data.error) {
-            throw new Error(data.error);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.error) {
+            throw new Error(data.error || 'Merci de vérifier les informations saisies.');
         }
         return data;
     }

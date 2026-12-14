@@ -37,7 +37,7 @@ class MenuAddIssue {
         this.unverifiedPanel.className = "hidden space-y-4";
         this.unverifiedPanel.dataset.unverified = "";
         this.unverifiedPanel.innerHTML = `
-            <p class="text-lg font-semibold">📧 Confirmez votre adresse email</p>
+            <p class="text-lg font-semibold">Confirmez votre adresse email</p>
             <p>Pour envoyer une cyclofiche avec votre compte, cliquez d'abord sur le lien de confirmation reçu par email à l'inscription.</p>
             <button type="button" data-resend class="w-full bg-white text-redimportant font-semibold py-2 rounded-lg hover:bg-gray-100">Renvoyer l'email de confirmation</button>
         `;
@@ -60,11 +60,7 @@ class MenuAddIssue {
         this.stepsContainer.classList.add("steps-container");
 
         const steps = [
-            new StepLogin(api, async () => {
-                if (await this.checkVerified()) {
-                    this.stepper.nextStep();
-                }
-            }),
+            new StepLogin(api, () => this.checkVerified()),
             new StepAddress(),
             new StepIssueType(api, (hint) => this.stepPhoto.setHint(hint)),
             new StepDescription(),

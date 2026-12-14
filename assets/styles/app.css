@@ -175,3 +175,23 @@ select {
 .sheet-section h3 {
     @apply font-semibold mt-4 mb-1;
 }
+
+/* Signalement : choix « compte / créer un compte / sans compte » */
+.identity-choice {
+    width: 100%;
+    padding: .7rem 1rem;
+    border-radius: .75rem;
+    border: 2px solid rgba(255, 255, 255, .5);
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+}
+.identity-choice:hover {
+    background: rgba(255, 255, 255, .2);
+}
+.identity-choice.is-active {
+    background: #fff;
+    color: var(--color-redimportant, #d4004b);
+    border-color: #fff;
+}

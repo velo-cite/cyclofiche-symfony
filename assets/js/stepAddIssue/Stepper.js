@@ -78,12 +78,28 @@ class Stepper {
     nextStep() {
         const currentStep = this.steps[this.currentStepIndex];
 
+        // Étape avec une action asynchrone sur « Suivant » (ex : connexion, création de compte) :
+        // elle affiche elle-même ses erreurs et ne laisse passer qu'en cas de succès.
+        if (typeof currentStep.onNext === "function") {
+            if (this.pending) return;
+            this.pending = true;
+            Promise.resolve(currentStep.onNext())
+                .then(ok => { if (ok) this._advance(); })
+                .finally(() => { this.pending = false; });
+            return;
+        }
+
         // Valider l'étape actuelle
         if (!currentStep.validate()) {
             this.flashbag.error("Merci de remplir correctement cette étape avant de continuer.");
             return;
         }
 
+        this._advance();
+    }
+
+    _advance() {
+        const currentStep = this.steps[this.currentStepIndex];
         currentStep.hide();
 
         if (this.currentStepIndex < this.steps.length - 1) {
