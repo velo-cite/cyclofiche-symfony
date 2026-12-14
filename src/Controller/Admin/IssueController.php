@@ -8,7 +8,6 @@ use App\Form\Admin\IssueModerationType;
 use App\Form\Admin\IssueRejectedModerationType;
 use App\Model\Admin\IssueAccepted;
 use App\Model\Admin\IssueRejected;
-use App\Model\Issue\IssueStatut;
 use App\Repository\IssueRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,8 +24,7 @@ final class IssueController extends AbstractController
     public function __construct(
         private WorkflowInterface $cycloficheStateMachine,
         private TranslatorInterface $translator,
-    )
-    {
+    ) {
     }
 
     #[Route(name: 'app_admin_issue_index', methods: ['GET'])]
@@ -49,8 +47,8 @@ final class IssueController extends AbstractController
     #[IsGranted('ROLE_MODERATOR')]
     public function accept(Request $request, Issue $issue, EntityManagerInterface $entityManager): Response
     {
-        if (!$this->cycloficheStateMachine->can($issue, 'review_metropole')) {
-            $this->redirectToRoute('app_admin_issue_show', ['id' => $issue->getId()]);
+        if (!$this->cycloficheStateMachine->can($issue, 'to_check_metropole')) {
+            return $this->redirectToRoute('app_admin_issue_show', ['id' => $issue->getId()]);
         }
         $issueAccepted = new IssueAccepted($issue);
         $form = $this->createForm(IssueModerationType::class, $issueAccepted);
@@ -66,6 +64,7 @@ final class IssueController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash('success', $this->translator->trans('admin.moderator.issue_accepted'));
+
             return $this->redirectToRoute('app_admin_issue_index');
         }
 
@@ -79,8 +78,8 @@ final class IssueController extends AbstractController
     #[IsGranted('ROLE_MODERATOR')]
     public function reject(Request $request, Issue $issue, EntityManagerInterface $entityManager): Response
     {
-        if (!$this->cycloficheStateMachine->can($issue, 'submitted')) {
-            $this->redirectToRoute('app_admin_issue_show', ['id' => $issue->getId()]);
+        if (!$this->cycloficheStateMachine->can($issue, 'ask_information')) {
+            return $this->redirectToRoute('app_admin_issue_show', ['id' => $issue->getId()]);
         }
         $issueRejected = new IssueRejected($issue);
         $form = $this->createForm(IssueRejectedModerationType::class, $issueRejected);
@@ -96,6 +95,7 @@ final class IssueController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash('success', $this->translator->trans('admin.moderator.issue_rejected'));
+
             return $this->redirectToRoute('app_admin_issue_index');
         }
 

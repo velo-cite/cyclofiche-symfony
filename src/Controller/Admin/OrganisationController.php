@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Organisation;
 use App\Form\OrganisationType;
+use App\Model\Admin\OrganisationCreated;
 use App\Repository\OrganisationRepository;
 use App\Repository\OrganisationUserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -57,10 +58,12 @@ final class OrganisationController extends AbstractController
     #[Route('/{id}/edit', name: 'app_admin_organisation_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Organisation $organisation, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(OrganisationType::class, $organisation);
+        $organisationUpdated = new OrganisationCreated($organisation->getLibelle());
+        $form = $this->createForm(OrganisationType::class, $organisationUpdated);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $organisation->update($organisationUpdated);
             $entityManager->flush();
 
             return $this->redirectToRoute('app_admin_organisation_index', [], Response::HTTP_SEE_OTHER);

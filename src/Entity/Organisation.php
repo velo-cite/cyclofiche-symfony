@@ -4,7 +4,6 @@ namespace App\Entity;
 
 use App\Model\Admin\OrganisationCreated;
 use App\Repository\OrganisationRepository;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrganisationRepository::class)]
@@ -26,6 +25,11 @@ class Organisation
         return new self(
             $organisationCreated->libelle,
         );
+    }
+
+    public function update(OrganisationCreated $organisationUpdated): void
+    {
+        $this->libelle = $organisationUpdated->libelle;
     }
 
     public function getId(): ?int

@@ -131,6 +131,11 @@ class Issue
         return $this->id;
     }
 
+    public function getModerator(): ?Moderator
+    {
+        return $this->moderator;
+    }
+
     public function getState(): ?string
     {
         return $this->state;

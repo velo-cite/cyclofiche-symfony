@@ -2,9 +2,7 @@
 
 namespace App\Form;
 
-use App\Entity\Area;
-use App\Entity\Organisation;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Model\Admin\OrganisationCreated;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -22,7 +20,7 @@ class OrganisationType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Organisation::class,
+            'data_class' => OrganisationCreated::class,
         ]);
     }
 }
