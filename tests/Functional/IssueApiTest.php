@@ -35,11 +35,19 @@ final class IssueApiTest extends AppWebTestCase
         ], contentType: 'application/ld+json');
 
         self::assertResponseStatusCodeSame(201);
-        self::assertSame('review_moderator', $data['state']);
+        self::assertSame('pending', $data['state']);
         self::assertSame(md5('jeanne@example.com'), $data['emailCrypted']);
 
         $issue = $this->em->getRepository(Issue::class)->find($data['id']);
         self::assertNull($issue->getCreator());
+        self::assertNotNull($issue->getCreatedAt());
+
+        // Le passage en attente de traitement est horodaté
+        self::assertCount(1, $data['statusChanges']);
+        self::assertSame('pending', $data['statusChanges'][0]['toState']);
+        self::assertArrayHasKey('changedAt', $data['statusChanges'][0]);
+        self::assertArrayNotHasKey('authorName', $data['statusChanges'][0]);
+        self::assertSame('En attente de traitement', $data['stateLabel']);
     }
 
     public function testAnonymousIssueWithoutContactDetailsIsRejected(): void
@@ -116,7 +124,7 @@ final class IssueApiTest extends AppWebTestCase
         $this->jsonRequest('PUT', '/api/issues/'.$issue->getId(), ['state' => 'done'], contentType: 'application/ld+json');
         self::assertContains($this->client->getResponse()->getStatusCode(), [401, 403, 405]);
 
-        self::assertSame('review_moderator', $this->reload($issue)->getState());
+        self::assertSame('pending', $this->reload($issue)->getState());
     }
 
     public function testUserCannotModifyIssue(): void
@@ -128,6 +136,6 @@ final class IssueApiTest extends AppWebTestCase
         $this->jsonRequest('PATCH', '/api/issues/'.$issue->getId(), ['state' => 'done'], $token, 'application/merge-patch+json');
         self::assertContains($this->client->getResponse()->getStatusCode(), [401, 403, 405]);
 
-        self::assertSame('review_moderator', $this->reload($issue)->getState());
+        self::assertSame('pending', $this->reload($issue)->getState());
     }
 }

@@ -4,10 +4,40 @@ namespace App\Model\Issue;
 
 enum IssueStatut: string
 {
-
     case SUBMITTED = 'submitted';
-    case REVIEW_MODERATOR = 'review_moderator';
-    case REVIEW_METROPOLE = 'review_metropole';
-    case DONE = 'done';
-    case IGNORED = 'ignored';
+    case PENDING = 'pending';
+    case REFUSED = 'refused';
+    case TRANSMITTED = 'transmitted';
+    case UNDER_STUDY = 'under_study';
+    case SCHEDULED = 'scheduled';
+    case PLANNED_MEDIUM_TERM = 'planned_medium_term';
+    case PLANNED_LONG_TERM = 'planned_long_term';
+    case INTERVENTION_REFUSED = 'intervention_refused';
+    case RESOLVED = 'resolved';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::SUBMITTED => 'Brouillon',
+            self::PENDING => 'En attente de traitement',
+            self::REFUSED => 'Refusé (par Vélo-Cité)',
+            self::TRANSMITTED => 'En cours de traitement / fiche transmise au service compétent',
+            self::UNDER_STUDY => 'À l\'étude',
+            self::SCHEDULED => 'Intervention programmée',
+            self::PLANNED_MEDIUM_TERM => 'Intervention prévue à moyen terme (2 ans)',
+            self::PLANNED_LONG_TERM => 'Intervention prévue à long terme',
+            self::INTERVENTION_REFUSED => 'Intervention refusée ou impossible',
+            self::RESOLVED => 'Intervention effectuée / résolu',
+        };
+    }
+
+    public function isFinal(): bool
+    {
+        return in_array($this, [self::REFUSED, self::INTERVENTION_REFUSED, self::RESOLVED], true);
+    }
+
+    public static function labelOf(?string $state): string
+    {
+        return self::tryFrom((string) $state)?->label() ?? (string) $state;
+    }
 }

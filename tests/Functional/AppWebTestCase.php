@@ -89,7 +89,7 @@ abstract class AppWebTestCase extends WebTestCase
         return $category;
     }
 
-    protected function createIssue(?IssueCategory $category = null, string $state = 'review_moderator'): Issue
+    protected function createIssue(?IssueCategory $category = null, string $state = 'pending'): Issue
     {
         $created = new IssueCreated();
         $created->category = $category ?? $this->createCategory();

@@ -2,8 +2,6 @@
 
 namespace App\Entity\Admin;
 
-use App\Model\Admin\IssueAccepted;
-use App\Model\Admin\IssueRejected;
 use App\Model\Admin\ModeratorCreated;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -77,16 +75,6 @@ class Moderator implements UserInterface, PasswordAuthenticatedUserInterface
     public function getUserIdentifier(): string
     {
         return $this->email;
-    }
-
-    public function acceptIssue(IssueAccepted $issueAccepted): void
-    {
-        $issueAccepted->issue->acceptFromIssueAccepted($issueAccepted, $this);
-    }
-
-    public function rejectIssue(IssueRejected $issueRejected): void
-    {
-        $issueRejected->issue->rejectFromIssueRejected($issueRejected, $this);
     }
 
     public function getId(): ?int

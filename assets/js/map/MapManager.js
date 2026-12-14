@@ -1,6 +1,15 @@
 import maplibregl from '../../vendor/maplibre-gl/maplibre-gl.index.js';
 // import Point from './point.js'
 
+/**
+ * Échappe le contenu saisi par les utilisateurs avant de l'injecter en HTML.
+ */
+export function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value ?? '';
+    return div.innerHTML;
+}
+
 export class MapManager {
     constructor(containerId, api) {
         this.map = new maplibregl.Map({
@@ -50,13 +59,13 @@ export class MapManager {
 
             const popupContent = `
             <div style="max-width: 300px;">
-                <h3>${issue.category?.libelle ?? 'Sans catégorie'}</h3>
-                <p><strong>État:</strong> ${issue.state}</p>
-                <p><strong>Description:</strong> ${issue.description ?? 'Non précisé'}</p>
-                <p><strong>Adresse:</strong> ${issue.address ?? ''}, ${issue.city ?? ''}</p>
-                <p><strong>Créateur:</strong> ${issue.creator?.firstname ?? ''} ${issue.creator?.lastname ?? ''}</p>
+                <h3>${escapeHtml(issue.category?.libelle ?? 'Sans catégorie')}</h3>
+                <p><strong>État:</strong> ${escapeHtml(issue.stateLabel ?? issue.state)}</p>
+                <p><strong>Description:</strong> ${escapeHtml(issue.description ?? 'Non précisé')}</p>
+                <p><strong>Adresse:</strong> ${escapeHtml(issue.address ?? '')}, ${escapeHtml(issue.city ?? '')}</p>
+                <p><strong>Créateur:</strong> ${escapeHtml(issue.creator?.firstname ?? '')} ${escapeHtml(issue.creator?.lastname ?? '')}</p>
                 ${issue.photos?.length ? `<div><strong>Photos:</strong><br>
-                    ${issue.photos.map(p => `<img src="${p.filename}" alt="photo issue" style="max-width:100%;margin-top:5px;">`).join('')}
+                    ${issue.photos.map(p => `<img src="${escapeHtml(p.filename)}" alt="photo issue" style="max-width:100%;margin-top:5px;">`).join('')}
                 </div>` : ''}
             </div>
         `;

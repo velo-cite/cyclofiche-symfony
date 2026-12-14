@@ -197,58 +197,15 @@ final class AdminTest extends AppWebTestCase
         self::assertNotNull($this->em->getRepository(IssueCategory::class)->findOneBy(['libelle' => 'Éclairage']));
     }
 
-    public function testModeratorCanAcceptIssue(): void
-    {
-        $moderator = $this->createModerator('moderateur@velo-cite.org');
-        $issue = $this->createIssue();
-        $this->adminLogin('moderateur@velo-cite.org');
-
-        $this->client->request('GET', '/admin/issue/'.$issue->getId());
-        self::assertResponseIsSuccessful();
-
-        $crawler = $this->client->request('GET', '/admin/issue/accept/'.$issue->getId());
-        $this->client->submit($crawler->selectButton('Accept')->form(['issue_moderation[comment]' => 'Transmis à la métropole']));
-
-        self::assertResponseRedirects('/admin/issue');
-        $issue = $this->reload($issue);
-        self::assertSame('review_metropole', $issue->getState());
-        self::assertSame($moderator->getId(), $issue->getModerator()?->getId());
-    }
-
-    public function testModeratorCanRejectIssue(): void
-    {
-        $this->createModerator('moderateur@velo-cite.org');
-        $issue = $this->createIssue();
-        $this->adminLogin('moderateur@velo-cite.org');
-
-        $crawler = $this->client->request('GET', '/admin/issue/reject/'.$issue->getId());
-        $this->client->submit($crawler->selectButton('Reject')->form(['issue_rejected_moderation[comment]' => 'Photo manquante']));
-
-        self::assertResponseRedirects('/admin/issue');
-        self::assertSame('submitted', $this->reload($issue)->getState());
-    }
-
-    public function testAlreadyModeratedIssueCannotBeAcceptedAgain(): void
-    {
-        $this->createModerator('moderateur@velo-cite.org');
-        $issue = $this->createIssue(state: 'review_metropole');
-        $this->adminLogin('moderateur@velo-cite.org');
-
-        $this->client->request('GET', '/admin/issue/accept/'.$issue->getId());
-        self::assertResponseRedirects('/admin/issue/'.$issue->getId());
-
-        $this->client->request('GET', '/admin/issue/reject/'.$issue->getId());
-        self::assertResponseRedirects('/admin/issue/'.$issue->getId());
-    }
-
     public function testOrganisationUserCannotModerateIssue(): void
     {
         $this->createOrganisationUser('agent@bordeaux-metropole.fr');
         $issue = $this->createIssue();
         $this->adminLogin('agent@bordeaux-metropole.fr');
 
-        $this->client->request('GET', '/admin/issue/accept/'.$issue->getId());
+        $this->client->request('GET', '/admin/issue/'.$issue->getId().'/transition/transmit');
 
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseRedirects('/admin/issue/'.$issue->getId());
+        self::assertSame('pending', $this->reload($issue)->getState());
     }
 }

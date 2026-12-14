@@ -4,10 +4,8 @@ namespace App\Controller\Admin;
 
 use App\Entity\Admin\Moderator;
 use App\Entity\Issue;
-use App\Form\Admin\IssueModerationType;
-use App\Form\Admin\IssueRejectedModerationType;
-use App\Model\Admin\IssueAccepted;
-use App\Model\Admin\IssueRejected;
+use App\Form\Admin\IssueTransitionType;
+use App\Model\Issue\IssueTransition;
 use App\Repository\IssueRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -43,65 +41,32 @@ final class IssueController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/accept/{id}', name: 'app_admin_issue_accept', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_MODERATOR')]
-    public function accept(Request $request, Issue $issue, EntityManagerInterface $entityManager): Response
+    #[Route(path: '/{id}/transition/{transition}', name: 'app_admin_issue_transition', methods: ['GET', 'POST'])]
+    public function transition(Request $request, Issue $issue, string $transition, EntityManagerInterface $entityManager): Response
     {
-        if (!$this->cycloficheStateMachine->can($issue, 'to_check_metropole')) {
+        if (!$this->cycloficheStateMachine->can($issue, $transition)) {
+            $this->addFlash('error', $this->translator->trans('admin.issue.transition.forbidden'));
+
             return $this->redirectToRoute('app_admin_issue_show', ['id' => $issue->getId()]);
         }
-        $issueAccepted = new IssueAccepted($issue);
-        $form = $this->createForm(IssueModerationType::class, $issueAccepted);
 
+        $issueTransition = new IssueTransition($transition);
+        $form = $this->createForm(IssueTransitionType::class, $issueTransition);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var Moderator $user */
-            $user = $this->getUser();
-            $user->acceptIssue($issueAccepted);
-
-            $this->cycloficheStateMachine->apply($issue, 'to_check_metropole');
+            $this->cycloficheStateMachine->apply($issue, $transition, ['comment' => $issueTransition->comment]);
             $entityManager->flush();
 
-            $this->addFlash('success', $this->translator->trans('admin.moderator.issue_accepted'));
+            $this->addFlash('success', $this->translator->trans('admin.issue.transition.done', ['%state%' => $issue->getStateLabel()]));
 
-            return $this->redirectToRoute('app_admin_issue_index');
-        }
-
-        return $this->render('admin/issue/accept.html.twig', [
-            'issue' => $issue,
-            'form' => $form->createView(),
-        ]);
-    }
-
-    #[Route(path: '/reject/{id}', name: 'app_admin_issue_reject', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_MODERATOR')]
-    public function reject(Request $request, Issue $issue, EntityManagerInterface $entityManager): Response
-    {
-        if (!$this->cycloficheStateMachine->can($issue, 'ask_information')) {
             return $this->redirectToRoute('app_admin_issue_show', ['id' => $issue->getId()]);
         }
-        $issueRejected = new IssueRejected($issue);
-        $form = $this->createForm(IssueRejectedModerationType::class, $issueRejected);
 
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var Moderator $user */
-            $user = $this->getUser();
-            $user->rejectIssue($issueRejected);
-
-            $this->cycloficheStateMachine->apply($issue, 'ask_information');
-            $entityManager->flush();
-
-            $this->addFlash('success', $this->translator->trans('admin.moderator.issue_rejected'));
-
-            return $this->redirectToRoute('app_admin_issue_index');
-        }
-
-        return $this->render('admin/issue/reject.html.twig', [
+        return $this->render('admin/issue/transition.html.twig', [
             'issue' => $issue,
-            'form' => $form->createView(),
+            'transition' => $transition,
+            'form' => $form,
         ]);
     }
 }

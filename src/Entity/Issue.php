@@ -6,8 +6,6 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Entity\Admin\Moderator;
-use App\Model\Admin\IssueAccepted;
-use App\Model\Admin\IssueRejected;
 use App\Model\Issue\IssueCreated;
 use App\Model\Issue\IssueStatut;
 use App\Processor\Issue\CreateIssueProcessor;
@@ -53,9 +51,17 @@ class Issue
     #[Groups(['issue:read'])]
     private ?Moderator $moderator = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    /**
+     * @var Collection<int, IssueStatusChange>
+     */
+    #[ORM\OneToMany(targetEntity: IssueStatusChange::class, mappedBy: 'issue', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['changedAt' => 'ASC', 'id' => 'ASC'])]
     #[Groups(['issue:read'])]
-    private ?string $commentModerator = null;
+    private Collection $statusChanges;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[Groups(['issue:read'])]
+    private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Groups(['issue:read'])]
@@ -103,6 +109,8 @@ class Issue
         private ?string $phone = null,
     ) {
         $this->photos = new ArrayCollection();
+        $this->statusChanges = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
         $this->emailCrypted = md5($this->email);
     }
 
@@ -139,6 +147,38 @@ class Issue
     public function getState(): ?string
     {
         return $this->state;
+    }
+
+    #[Groups(['issue:read'])]
+    public function getStateLabel(): string
+    {
+        return IssueStatut::labelOf($this->state);
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    /**
+     * @return Collection<int, IssueStatusChange>
+     */
+    public function getStatusChanges(): Collection
+    {
+        return $this->statusChanges;
+    }
+
+    public function recordStatusChange(string $fromState, string $toState, ?string $comment = null, ?string $authorName = null): IssueStatusChange
+    {
+        $change = new IssueStatusChange($this, $fromState, $toState, $comment, $authorName);
+        $this->statusChanges->add($change);
+
+        return $change;
+    }
+
+    public function assignModerator(Moderator $moderator): void
+    {
+        $this->moderator = $moderator;
     }
 
     public function setState(?string $state): void
@@ -243,17 +283,5 @@ class Issue
         $this->category = $category;
 
         return $this;
-    }
-
-    public function acceptFromIssueAccepted(IssueAccepted $issueAccepted, Moderator $moderator): void
-    {
-        $this->moderator = $moderator;
-        $this->commentModerator = $issueAccepted->comment;
-    }
-
-    public function rejectFromIssueRejected(IssueRejected $issueRejected, Moderator $moderator): void
-    {
-        $this->moderator = $moderator;
-        $this->commentModerator = $issueRejected->comment;
     }
 }

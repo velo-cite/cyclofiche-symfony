@@ -12,6 +12,9 @@ php bin/console tailwind:build
 
 # TODO list 
 
+Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspens sont dans [QUESTIONS.md](QUESTIONS.md).
+
+
 - 3 rôles (utilisateurs, modérateurs, modérateurs Bordeaux Métropole)
 - la possibilité de se connecter en simple utilisateur pour consulter ses propres observations
 - un site qui s'adapte à tous les écrans
@@ -50,7 +53,7 @@ Suivi par mail à chaque changement d'état (de la part de VC ou de la métropol
 Possibilité d'"upvote" de la part d'autre utilisateur·rice
 voir pour éviter les doublons à la saisie ()
 
-Statut : (avec une explication obligatoire ?)
+✅ Statut : (avec une explication obligatoire ?) — fait : workflow `cyclofiche`, explication obligatoire dans l'admin (cf. QUESTIONS.md)
 - Refusé (par Vélo-Cité)
 - En attente de traitement
 - En cours de traitement / fiche transmise au service compétent
@@ -67,4 +70,4 @@ Stationnement auto gênant illicite :
 - traitement différencié, heatmap de stationnement gênant. 
 - Pas d'affichage sur la carte de base
 
-Heurodaté les évolutions de status
+✅ Heurodaté les évolutions de status — fait : historique `IssueStatusChange` (date, explication, auteur)

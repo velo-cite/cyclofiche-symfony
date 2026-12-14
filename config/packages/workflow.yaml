@@ -10,27 +10,51 @@ framework:
             initial_marking: submitted
             places:
                 - submitted
-                - review_moderator
-                - review_metropole
-                - done
-                - ignored
+                - pending
+                - refused
+                - transmitted
+                - under_study
+                - scheduled
+                - planned_medium_term
+                - planned_long_term
+                - intervention_refused
+                - resolved
             transitions:
+                # Envoi de la fiche par le cycliste
                 to_check:
                     from: submitted
-                    to: review_moderator
-                ask_information:
+                    to: pending
+                # Modération Vélo-Cité
+                refuse:
                     guard: "is_granted('ROLE_MODERATOR')"
-                    from: review_moderator
-                    to: submitted
-                to_check_metropole:
+                    from: pending
+                    to: refused
+                transmit:
                     guard: "is_granted('ROLE_MODERATOR')"
-                    from: review_moderator
-                    to: review_metropole
-                to_answer:
-                    guard: "is_granted('ROLE_METROPOLE')"
-                    from: review_metropole
-                    to: done
-                to_ignore:
-                    guard: "is_granted('ROLE_METROPOLE')"
-                    from: review_metropole
-                    to: ignored
+                    from: pending
+                    to: transmitted
+                # Suivi par le service compétent (ou relayé par Vélo-Cité)
+                study:
+                    guard: "is_granted('ROLE_METROPOLE') or is_granted('ROLE_MODERATOR')"
+                    from: transmitted
+                    to: under_study
+                schedule:
+                    guard: "is_granted('ROLE_METROPOLE') or is_granted('ROLE_MODERATOR')"
+                    from: [transmitted, under_study, planned_medium_term, planned_long_term]
+                    to: scheduled
+                plan_medium_term:
+                    guard: "is_granted('ROLE_METROPOLE') or is_granted('ROLE_MODERATOR')"
+                    from: [transmitted, under_study]
+                    to: planned_medium_term
+                plan_long_term:
+                    guard: "is_granted('ROLE_METROPOLE') or is_granted('ROLE_MODERATOR')"
+                    from: [transmitted, under_study, planned_medium_term]
+                    to: planned_long_term
+                refuse_intervention:
+                    guard: "is_granted('ROLE_METROPOLE') or is_granted('ROLE_MODERATOR')"
+                    from: [transmitted, under_study, scheduled, planned_medium_term, planned_long_term]
+                    to: intervention_refused
+                resolve:
+                    guard: "is_granted('ROLE_METROPOLE') or is_granted('ROLE_MODERATOR')"
+                    from: [transmitted, under_study, scheduled, planned_medium_term, planned_long_term]
+                    to: resolved

@@ -7,18 +7,36 @@ admin:
     issueCategoryList: 'Liste des catégories'
     moderatorList: 'Liste des modérateurs'
     logoutList: 'Déconnexion'
-  moderator:
-    issue_accepted: "Vous venez d'autoriser la cyclofiche. Elle sera envoyée aux personnes chargées de s'en occuper."
-    issue_rejected: 'Vous venez de refuser la cyclofiche.'
   general:
     consult: 'Consulter'
+    validate: 'Valider'
+    cancel: 'Annuler'
+  issue:
+    state: 'Statut'
+    currentState: 'Statut actuel'
+    createdAt: 'Créée le'
+    changedAt: 'Date'
+    author: 'Auteur'
+    history: 'Historique des statuts'
+    noHistory: 'Aucun changement de statut.'
+    transition:
+      comment: 'Explication'
+      done: 'Le statut est maintenant : %state%.'
+      forbidden: "Ce changement de statut n'est pas possible."
+    transitions:
+      to_check: 'Envoyer'
+      refuse: 'Refuser la cyclofiche'
+      transmit: 'Transmettre au service compétent'
+      study: "Passer à l'étude"
+      schedule: 'Intervention programmée'
+      plan_medium_term: 'Intervention prévue à moyen terme (2 ans)'
+      plan_long_term: 'Intervention prévue à long terme'
+      refuse_intervention: 'Intervention refusée ou impossible'
+      resolve: 'Intervention effectuée / résolu'
   category:
     created: 'Categorie créée avec succès.'
     new: "Création d'une nouvelle catégorie"
     add: "Ajouter une nouvelle catégorie"
-  global:
-    reject: 'Rejeter la cyclofiche'
-    accept: 'Accepter la cyclofiche'
 
 front:
   issue:

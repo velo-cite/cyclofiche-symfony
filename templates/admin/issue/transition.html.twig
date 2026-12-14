@@ -1,0 +1,18 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ ('admin.issue.transitions.' ~ transition)|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ ('admin.issue.transitions.' ~ transition)|trans }}</h1>
+
+    <p>
+        {{ 'admin.issue.currentState'|trans }} : <strong>{{ issue.stateLabel }}</strong><br>
+        {{ issue.category.libelle }} — {{ issue.address }}, {{ issue.city }}
+    </p>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary">{{ 'admin.general.validate'|trans }}</button>
+        <a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ 'admin.general.cancel'|trans }}</a>
+    {{ form_end(form) }}
+{% endblock %}

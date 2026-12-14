@@ -12,8 +12,12 @@
                 <td>{{ issue.id }}</td>
             </tr>
             <tr>
-                <th>State</th>
-                <td>{{ issue.state }}</td>
+                <th>{{ 'admin.issue.state'|trans }}</th>
+                <td class="issue-state">{{ issue.stateLabel }}</td>
+            </tr>
+            <tr>
+                <th>{{ 'admin.issue.createdAt'|trans }}</th>
+                <td>{{ issue.createdAt|date('d/m/Y H:i') }}</td>
             </tr>
             <tr>
                 <th>Location</th>
@@ -50,14 +54,37 @@
         </tbody>
     </table>
 
-    {% if workflow_can(issue, 'ask_information') %}
-        <a class="btn bg-danger" href="{{ path('app_admin_issue_reject', {'id': issue.id}) }}">{{ 'admin.global.reject'|trans }}</a>
-    {% endif %}
-    {% if workflow_can(issue, 'to_check_metropole') %}
-        <a class="btn bg-success" href="{{ path('app_admin_issue_accept', {'id': issue.id}) }}">{{ 'admin.global.accept'|trans }}</a>
-    {% endif %}
+    <div class="mb-3">
+        {% for transition in workflow_transitions(issue) %}
+            <a class="btn {{ transition.name in ['refuse', 'refuse_intervention'] ? 'bg-danger' : 'bg-success' }}" href="{{ path('app_admin_issue_transition', {id: issue.id, transition: transition.name}) }}">{{ ('admin.issue.transitions.' ~ transition.name)|trans }}</a>
+        {% endfor %}
+    </div>
+
+    <h2>{{ 'admin.issue.history'|trans }}</h2>
+    <table class="table issue-history">
+        <thead>
+            <tr>
+                <th>{{ 'admin.issue.changedAt'|trans }}</th>
+                <th>{{ 'admin.issue.state'|trans }}</th>
+                <th>{{ 'admin.issue.transition.comment'|trans }}</th>
+                <th>{{ 'admin.issue.author'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for change in issue.statusChanges %}
+            <tr>
+                <td>{{ change.changedAt|date('d/m/Y H:i') }}</td>
+                <td>{{ change.toStateLabel }}</td>
+                <td>{{ change.comment|nl2br }}</td>
+                <td>{{ change.authorName }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">{{ 'admin.issue.noHistory'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
     <a href="{{ path('app_admin_issue_index') }}">back to list</a>
 
-{#    <a href="{{ path('app_admin_issue_edit', {'id': issue.id}) }}">edit</a>#}
 
 {% endblock %}
