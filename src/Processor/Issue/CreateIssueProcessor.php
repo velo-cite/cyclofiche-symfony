@@ -7,6 +7,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Issue;
 use App\Entity\User;
 use App\Model\Issue\IssueCreated;
+use App\Notification\IssueNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -22,6 +23,7 @@ final class CreateIssueProcessor implements ProcessorInterface
         private EntityManagerInterface $entityManager,
         private Security $security,
         private WorkflowInterface $cycloficheStateMachine,
+        private IssueNotifier $notifier,
     ) {
     }
 
@@ -50,14 +52,22 @@ final class CreateIssueProcessor implements ProcessorInterface
 
         $issue = Issue::createFromIssueCreated($data);
 
-        try {
-            $this->cycloficheStateMachine->apply($issue, 'to_check');
-        } catch (\LogicException) {
-            throw new AccessDeniedHttpException('Forbidden to report an issue');
-        }
+        if (null === $issue->getCreator()) {
+            // Sans compte : la fiche n'est prise en compte qu'une fois l'adresse email confirmée
+            $issue->requireEmailConfirmation();
+            $this->entityManager->persist($issue);
+            $this->entityManager->flush();
+            $this->notifier->askEmailConfirmation($issue);
+        } else {
+            try {
+                $this->cycloficheStateMachine->apply($issue, 'to_check');
+            } catch (\LogicException) {
+                throw new AccessDeniedHttpException('Forbidden to report an issue');
+            }
 
-        $this->entityManager->persist($issue);
-        $this->entityManager->flush();
+            $this->entityManager->persist($issue);
+            $this->entityManager->flush();
+        }
 
         $issue->setCreator(null);
 

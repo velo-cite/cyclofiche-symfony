@@ -115,6 +115,13 @@ class Issue
     #[Groups(['issue:created'])]
     private ?string $photoUploadToken = null;
 
+    /**
+     * Signalement sans compte : jeton du lien de confirmation envoyé par email (la fiche reste
+     * « submitted » tant qu'il n'a pas été cliqué).
+     */
+    #[ORM\Column(length: 64, unique: true, nullable: true)]
+    private ?string $emailConfirmationToken = null;
+
     public const MAX_PHOTOS = 3;
     public const PHOTO_UPLOAD_DELAY = '+1 day';
 
@@ -379,6 +386,21 @@ class Issue
         $answeredAt = $this->firstChangeTo(IssueStatut::responses())?->getChangedAt();
 
         return $transmittedAt && $answeredAt ? $answeredAt->getTimestamp() - $transmittedAt->getTimestamp() : null;
+    }
+
+    public function requireEmailConfirmation(): string
+    {
+        return $this->emailConfirmationToken = bin2hex(random_bytes(24));
+    }
+
+    public function getEmailConfirmationToken(): ?string
+    {
+        return $this->emailConfirmationToken;
+    }
+
+    public function isAwaitingEmailConfirmation(): bool
+    {
+        return IssueStatut::SUBMITTED->value === $this->state;
     }
 
     /**

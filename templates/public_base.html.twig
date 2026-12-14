@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#00aeef">
+    <title>{% block title %}{% endblock %} · Cyclofiche Vélo-Cité</title>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+<header class="bg-velocite text-white">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="{{ path('app_home') }}" class="font-semibold hover:underline">← Retour à la carte</a>
+        <img src="{{ asset('img/cropped-VELO-CITE-2023_couleur-horizontal-1.png') }}" alt="Vélo-Cité" class="h-8 bg-white rounded px-1">
+    </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+    {% block body %}{% endblock %}
+</main>
+</body>
+</html>

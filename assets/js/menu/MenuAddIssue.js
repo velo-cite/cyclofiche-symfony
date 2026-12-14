@@ -161,7 +161,11 @@ class MenuAddIssue {
                 res.photos = photos;
             }
             window.dispatchEvent(new CustomEvent("issueAdded", {detail: res}));
-            this.flashbag.success('Merci pour votre contribution !');
+            if (res.state === 'submitted') {
+                this.flashbag.success(`Merci ! Dernière étape : cliquez sur le lien envoyé à ${data.email} pour confirmer votre signalement.`, 15000);
+            } else {
+                this.flashbag.success('Merci pour votre contribution !');
+            }
         } catch (e) {
             this.flashbag.error(e.message);
         }

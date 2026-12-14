@@ -14,7 +14,7 @@ final class IssuePhotoTest extends AppWebTestCase
     {
         $category = $this->createCategory();
 
-        return $this->jsonRequest('POST', '/api/issues', [
+        $issue = $this->jsonRequest('POST', '/api/issues', [
             'category' => '/api/issue_categories/'.$category->getId(),
             'description' => 'Barrières sur la piste',
             'location' => '44.8378,-0.5792',
@@ -24,6 +24,9 @@ final class IssuePhotoTest extends AppWebTestCase
             'lastname' => 'Vélo',
             'email' => 'jeanne@example.com',
         ], contentType: 'application/ld+json');
+        $this->confirmReportByEmail();
+
+        return $issue;
     }
 
     private function upload(int $issueId, string $token, string $fixture = 'photo.png'): array

@@ -128,6 +128,17 @@ abstract class AppWebTestCase extends WebTestCase
     /**
      * @return array{token: string, refresh_token: string}
      */
+    /**
+     * Signalement sans compte : clique le lien de confirmation du dernier mail envoyé.
+     */
+    protected function confirmReportByEmail(): void
+    {
+        preg_match('#href="([^"]*/signalement/confirmer/[^"]+)"#', (string) self::getMailerMessage()?->getHtmlBody(), $match);
+        self::assertNotEmpty($match, 'lien de confirmation du signalement absent du mail');
+        $this->client->request('GET', html_entity_decode($match[1]));
+        self::assertResponseIsSuccessful();
+    }
+
     protected function apiLogin(string $email, string $password = self::PASSWORD): array
     {
         $data = $this->jsonRequest('POST', '/api/login_check', ['username' => $email, 'password' => $password]);

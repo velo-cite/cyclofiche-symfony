@@ -18,7 +18,7 @@ enum IssueStatut: string
     public function label(): string
     {
         return match ($this) {
-            self::SUBMITTED => 'Brouillon',
+            self::SUBMITTED => 'À confirmer par email',
             self::PENDING => 'En attente de traitement',
             self::REFUSED => 'Refusé (par Vélo-Cité)',
             self::TRANSMITTED => 'En cours de traitement / fiche transmise au service compétent',

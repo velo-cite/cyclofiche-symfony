@@ -164,7 +164,10 @@ export class MapManager {
     }
 
     acceptNewIssue(issue) {
-        this.addIssue(issue);
+        // signalement sans compte : affiché seulement une fois l'email confirmé
+        if (issue.state !== 'submitted') {
+            this.addIssue(issue);
+        }
         this.removeNewMarker();
     }
 

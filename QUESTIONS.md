@@ -203,7 +203,10 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Un compte dont l'email n'est pas confirmé peut se connecter mais **ne peut pas envoyer de cyclofiche** (refus 403
   de l'API ; dans l'appli, « Signaler un problème » affiche « Confirmez votre adresse email » avec un bouton
   « Renvoyer l'email de confirmation », `POST /api/me/verification-email`).
-- Le signalement **sans compte** (nom, prénom, email saisis) reste possible pour tout le monde, y compris avec
-  l'email d'un compte non vérifié. ➜ Faut-il aussi le bloquer, ou exiger une confirmation d'email pour les
-  signalements sans compte ?
+- ✅ Signalement **sans compte** : la fiche reste « À confirmer par email » (`submitted`) jusqu'au clic sur le
+  lien reçu (`/signalement/confirmer/{jeton}`) ; elle est alors « en attente de traitement » et les notifications
+  habituelles partent (cycliste, modérateurs, Slack). Avant confirmation, elle n'apparaît ni sur la carte, ni
+  dans l'API publique, ni dans la liste du back-office (sauf filtre « À confirmer par email »).
+- Le numéro de fiche est attribué à l'envoi : une fiche jamais confirmée (supprimée au bout de 7 jours, cf.
+  purge) laisse un trou dans la numérotation. ➜ Acceptable ? Sinon, numéroter à la confirmation.
 - Le compte de dev paul@velo-cite.org n'est pas vérifié : il ne peut donc plus signaler.

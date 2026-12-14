@@ -49,6 +49,9 @@ final class IssueNotificationTest extends AppWebTestCase
             'email' => 'jeanne@example.com',
         ], contentType: 'application/ld+json');
         self::assertResponseStatusCodeSame(201);
+        // sans compte : seul le mail de confirmation part, le reste après le clic sur le lien
+        self::assertSame(['jeanne@example.com'], array_keys($this->sentEmails()));
+        $this->confirmReportByEmail();
 
         $sent = $this->sentEmails();
         self::assertSame(['contact@velo-cite.org', 'jeanne@example.com', 'moderateur1@velo-cite.org', 'moderateur2@velo-cite.org'], array_keys($sent));

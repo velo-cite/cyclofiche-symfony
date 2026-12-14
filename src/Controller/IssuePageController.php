@@ -18,7 +18,7 @@ final class IssuePageController extends AbstractController
         $issue = $issueRepository->findOneBy(['reference' => $reference]);
 
         // Les fiches « carte de chaleur » (stationnement gênant) ne sont pas affichées individuellement
-        if (null === $issue || $issue->getCategory()?->isHeatmap()) {
+        if (null === $issue || $issue->getCategory()?->isHeatmap() || $issue->isAwaitingEmailConfirmation()) {
             throw $this->createNotFoundException('Cyclofiche introuvable.');
         }
 

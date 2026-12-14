@@ -35,19 +35,22 @@ final class IssueApiTest extends AppWebTestCase
         ], contentType: 'application/ld+json');
 
         self::assertResponseStatusCodeSame(201);
-        self::assertSame('pending', $data['state']);
+        // sans compte : en attente de la confirmation de l'email (cf. AnonymousReportConfirmationTest)
+        self::assertSame('submitted', $data['state']);
         self::assertSame(md5('jeanne@example.com'), $data['emailCrypted']);
 
         $issue = $this->em->getRepository(Issue::class)->find($data['id']);
         self::assertNull($issue->getCreator());
         self::assertNotNull($issue->getCreatedAt());
 
-        // Le passage en attente de traitement est horodaté
-        self::assertCount(1, $data['statusChanges']);
-        self::assertSame('pending', $data['statusChanges'][0]['toState']);
-        self::assertArrayHasKey('changedAt', $data['statusChanges'][0]);
-        self::assertArrayNotHasKey('authorName', $data['statusChanges'][0]);
-        self::assertSame('En attente de traitement', $data['stateLabel']);
+        // Le passage en attente de traitement est horodaté, une fois l'email confirmé
+        $this->confirmReportByEmail();
+        $this->em->clear();
+        $issue = $this->em->getRepository(Issue::class)->find($data['id']);
+        self::assertCount(1, $issue->getStatusChanges());
+        self::assertSame('pending', $issue->getStatusChanges()->first()->getToState());
+        self::assertNull($issue->getStatusChanges()->first()->getAuthorName());
+        self::assertSame('En attente de traitement', $issue->getStateLabel());
     }
 
     public function testPhoneIsOptional(): void

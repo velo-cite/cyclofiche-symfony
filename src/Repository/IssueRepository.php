@@ -36,6 +36,9 @@ class IssueRepository extends ServiceEntityRepository
         }
         if ($filter->state) {
             $qb->andWhere('i.state = :state')->setParameter('state', $filter->state);
+        } else {
+            // signalements sans compte pas encore confirmés par email : visibles seulement avec le filtre dédié
+            $qb->andWhere('i.state <> :submitted')->setParameter('submitted', IssueStatut::SUBMITTED->value);
         }
 
         $direction = 'asc' === $filter->direction ? 'ASC' : 'DESC';
@@ -77,6 +80,8 @@ class IssueRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('i')
             ->where("i.location IS NOT NULL AND i.location <> ''")
+            ->andWhere('i.state <> :submitted')
+            ->setParameter('submitted', IssueStatut::SUBMITTED->value)
             ->getQuery()
             ->getResult();
     }
@@ -153,6 +158,8 @@ class IssueRepository extends ServiceEntityRepository
             ->join('i.category', 'c')
             ->where('c.heatmap = true')
             ->andWhere('i.location IS NOT NULL')
+            ->andWhere('i.state <> :submitted')
+            ->setParameter('submitted', IssueStatut::SUBMITTED->value)
             ->getQuery()
             ->getSingleColumnResult();
     }

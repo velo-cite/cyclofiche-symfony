@@ -69,6 +69,25 @@ class IssueNotifier
     }
 
     /**
+     * Signalement sans compte : lien à cliquer pour confirmer l'adresse email et envoyer la fiche.
+     */
+    public function askEmailConfirmation(Issue $issue): void
+    {
+        $this->mailer->send((new TemplatedEmail())
+            ->from(new Address($this->mailerFrom, 'Cyclofiches Vélo-Cité'))
+            ->to($issue->getEmail())
+            ->subject('Confirmez votre signalement')
+            ->htmlTemplate('email/issue/reporter_confirm_email.html.twig')
+            ->context([
+                'firstname' => $issue->getFirstname(),
+                'category' => $issue->getCategory()?->getLibelle(),
+                'address' => trim($issue->getAddress().', '.$issue->getCity(), ' ,'),
+                'confirmUrl' => $this->urlGenerator->generate('app_issue_confirm_email', ['token' => $issue->getEmailConfirmationToken()], UrlGeneratorInterface::ABSOLUTE_URL),
+            ])
+        );
+    }
+
+    /**
      * Observation de terrain : les modérateurs sont prévenus pour mettre à jour le statut.
      */
     public function onFieldReport(FieldReport $report): void

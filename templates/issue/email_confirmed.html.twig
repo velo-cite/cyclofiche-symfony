@@ -1,0 +1,20 @@
+{% extends 'public_base.html.twig' %}
+
+{% block title %}Signalement confirmé{% endblock %}
+
+{% block body %}
+    <section class="bg-white rounded-lg shadow p-5 space-y-3">
+        {% if alreadyConfirmed %}
+            <h1 class="text-2xl font-bold">Signalement déjà confirmé</h1>
+            <p>Votre signalement a déjà été pris en compte.</p>
+        {% else %}
+            <h1 class="text-2xl font-bold">Signalement confirmé</h1>
+            <p>Merci ! Votre signalement va être relu par un modérateur de Vélo-Cité avant d'être transmis au service compétent.
+                Vous serez informé·e par email de son suivi.</p>
+        {% endif %}
+        {% if not issue.category.heatmap and issue.state != 'refused' %}
+            <p><a class="underline text-velocite" href="{{ path('app_issue_page', {reference: issue.reference}) }}">Voir le signalement</a></p>
+        {% endif %}
+        <p><a class="underline text-velocite" href="{{ path('app_home') }}">Retour à la carte</a></p>
+    </section>
+{% endblock %}
