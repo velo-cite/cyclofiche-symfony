@@ -4,9 +4,7 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\Put;
 use App\Entity\Admin\Moderator;
 use App\Model\Admin\IssueAccepted;
 use App\Model\Admin\IssueRejected;
@@ -29,9 +27,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
     output: Issue::class,
     processor: CreateIssueProcessor::class
 )]
-#[Put(security: "is_granted('ROLE_ADMIN') or object.owner == user")]
 #[GetCollection(normalizationContext: ['groups' => ['issue:read']])]
-#[Patch]
+// Pas d'opération PUT/PATCH : la modération se fait dans l'admin (workflow "cyclofiche").
 class Issue
 {
     #[ORM\Id]

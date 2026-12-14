@@ -10,6 +10,7 @@ use App\Model\Issue\IssueCreated;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 /**
@@ -21,7 +22,8 @@ final class CreateIssueProcessor implements ProcessorInterface
         private EntityManagerInterface $entityManager,
         private Security $security,
         private WorkflowInterface $cycloficheStateMachine,
-    ) {}
+    ) {
+    }
 
     /**
      * @param IssueCreated $data
@@ -33,6 +35,11 @@ final class CreateIssueProcessor implements ProcessorInterface
         if ($user instanceof User && $data instanceof IssueCreated) {
             $data->setCreatedBy($user);
         }
+
+        if (!$data->creator && (!$data->firstname || !$data->lastname || !$data->email)) {
+            throw new UnprocessableEntityHttpException('Les champs prénom, nom et email sont obligatoires sans compte utilisateur.');
+        }
+
         $issue = Issue::createFromIssueCreated($data);
 
         try {
