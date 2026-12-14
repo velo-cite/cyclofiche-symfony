@@ -17,7 +17,9 @@
         {% block importmap %}{{ importmap('admin') }}{% endblock %}
     {% endblock %}
     <style>
-        .content-header h1 { font-size: 1.6rem; }
+        /* textes plus compacts : Bootstrap / AdminLTE sont en rem, tout suit la taille de base */
+        html { font-size: 14px; }
+        .content-header h1 { font-size: 1.5rem; }
         .card-title { font-size: 1.05rem; }
         .table td, .table th { vertical-align: middle; }
         .table-hover tbody tr[data-href] { cursor: pointer; }
