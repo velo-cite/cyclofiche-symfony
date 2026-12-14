@@ -176,3 +176,12 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 
 - Le lien vers la carte de chaleur a été retiré des menus (demande de Paul). La page `/stationnement-genant` existe
   toujours mais n'est plus accessible depuis l'application. ➜ La supprimer, ou la réserver au back-office ?
+
+## Back-office : fiche utilisateur
+
+- La fiche d'un utilisateur (`/admin/user/{id}`) affiche une carte réduite (fond du front) de toutes ses cyclofiches
+  (créées connecté ou avec son email), en couleur selon le statut (rouge en cours, vert résolu, gris refusé),
+  et leur liste. Les fiches sans position sont dans la liste mais pas sur la carte.
+- ⚠️ Constaté au passage : `assets/admin.js` importe `@admin-lte/dist/css/adminlte.min.css` (chemin invalide), ce
+  qui fait échouer tout le script du back-office (AdminLTE JS non chargé : menus repliables, etc.). Non corrigé :
+  le corriger chargerait aussi Bootstrap 5 / AdminLTE 4 bêta par-dessus le CSS actuel. ➜ À traiter à part.

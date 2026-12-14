@@ -2,6 +2,12 @@
 
 {% block title %}User{% endblock %}
 
+{% block importmap %}
+    {{ importmap('admin') }}
+    {# script séparé : un import cassé d'admin.js ne doit pas empêcher la carte de se charger #}
+    <script type="module">import 'admin-user-map';</script>
+{% endblock %}
+
 {% block body %}
     <h1>User</h1>
 
@@ -35,6 +41,41 @@
             </tr>
         </tbody>
     </table>
+    </div>
+
+    <div class="card user-issues mt-3">
+        <div class="card-header">
+            <h2 class="card-title">Cyclofiches de l'utilisateur ({{ issues|length }})</h2>
+        </div>
+        <div class="card-body">
+            {% if issues is empty %}
+                <p class="text-muted mb-0">Aucune cyclofiche.</p>
+            {% else %}
+                <div data-user-issues-map data-issues="{{ mapPoints|json_encode }}" class="mb-3 rounded border" style="height: 350px;"></div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Titre</th>
+                                <th>Statut</th>
+                                <th>Créée le</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for issue in issues %}
+                                <tr>
+                                    <td><a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ issue.reference }}</a></td>
+                                    <td>{{ issue.title ?: issue.category.libelle|default('') }}</td>
+                                    <td>{{ issue.stateLabel }}</td>
+                                    <td>{{ issue.createdAt|date('d/m/Y') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
     </div>
 
     <a href="{{ path('app_admin_user_index') }}">back to list</a>

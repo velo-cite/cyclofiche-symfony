@@ -28,6 +28,10 @@ return [
         'path' => './assets/admin.js',
         'entrypoint' => true,
     ],
+    'admin-user-map' => [
+        'path' => './assets/admin-user-map.js',
+        'entrypoint' => true,
+    ],
     'admin-lte' => [
         'version' => '3.2.0',
     ],
