@@ -127,7 +127,9 @@ export class MapManager {
 
     acceptNewIssue(issue) {
         this.addIssue(issue);
-        this.newMarker.remove();
+        // Pas de marqueur quand l'adresse a été saisie manuellement
+        this.newMarker?.remove();
+        this.newMarker = null;
     }
 
     toggleMarkerOfOther() {
