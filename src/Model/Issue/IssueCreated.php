@@ -5,6 +5,7 @@ namespace App\Model\Issue;
 use App\Entity\IssueCategory;
 use App\Entity\User;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 class IssueCreated
@@ -12,6 +13,9 @@ class IssueCreated
     #[NotBlank]
     #[Groups(['issue:create'])]
     public IssueCategory $category;
+    #[Groups(['issue:create'])]
+    #[Length(max: 255)]
+    public ?string $title = null;
     #[NotBlank]
     #[Groups(['issue:create'])]
     public string $description;

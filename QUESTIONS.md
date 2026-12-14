@@ -52,3 +52,10 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   ➜ OK ? (cela suppose que l'email du compte a été vérifié ; aujourd'hui un compte non vérifié peut se connecter)
 - Les boutons « Modifier mes infos personnelles » et « Changer de mot de passe » du menu ne font toujours rien
   (hors TODO du README). ➜ À implémenter ou à masquer ?
+
+## Contrôle et validation
+
+- « Autres cyclofiches » à la validation : fiches situées à moins de **300 m**, quel que soit leur statut ou leur catégorie.
+  ➜ Rayon adapté ? Faut-il plutôt filtrer sur la même catégorie ?
+- Le contrôle permet de modifier le titre et la catégorie (pas la description ni l'adresse), par les modérateurs uniquement,
+  quel que soit le statut. ➜ Faut-il aussi pouvoir corriger la description / la localisation ?

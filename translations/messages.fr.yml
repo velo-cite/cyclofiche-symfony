@@ -14,6 +14,12 @@ admin:
   issue:
     title: 'Cyclofiche'
     reference: 'Numéro'
+    issueTitle: 'Titre'
+    category: 'Catégorie'
+    control: 'Contrôler (titre, catégorie)'
+    controlled: 'La cyclofiche a été mise à jour.'
+    nearby: 'Autres cyclofiches à proximité (300 m)'
+    noNearby: 'Aucune autre cyclofiche à proximité.'
     state: 'Statut'
     currentState: 'Statut actuel'
     createdAt: 'Créée le'

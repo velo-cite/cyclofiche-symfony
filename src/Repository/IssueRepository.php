@@ -20,6 +20,17 @@ class IssueRepository extends ServiceEntityRepository
     /**
      * @return list<Issue>
      */
+    public function findWithLocation(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->where("i.location IS NOT NULL AND i.location <> ''")
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return list<Issue>
+     */
     public function findForUser(User $user): array
     {
         return $this->createQueryBuilder('i')

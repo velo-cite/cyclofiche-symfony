@@ -78,6 +78,10 @@ class Issue
     #[Groups(['issue:read'])]
     private ?string $reference = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['issue:read'])]
+    private ?string $title = null;
+
     #[ORM\Column(type: Types::TEXT)]
     #[Groups(['issue:read'])]
     private ?string $emailCrypted = null;
@@ -135,7 +139,7 @@ class Issue
             throw new \LogicException('The user or the (email and firstname and lastname) must be set');
         }
 
-        return new self(
+        $issue = new self(
             $created->category,
             $created->location,
             $created->city,
@@ -147,6 +151,23 @@ class Issue
             $created->creator,
             $created->phone,
         );
+        $issue->title = $created->title ?: null;
+
+        return $issue;
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
+    }
+
+    /**
+     * Contrôle de la fiche par un modérateur (titre, catégorie).
+     */
+    public function control(?string $title, IssueCategory $category): void
+    {
+        $this->title = $title ?: null;
+        $this->category = $category;
     }
 
     public function getId(): ?int

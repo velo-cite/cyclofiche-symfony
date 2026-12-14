@@ -56,11 +56,11 @@ class MenuAddIssue {
 
     async submit() {
         const data = {
-            state: "submitted",
             category: this.form.categoryLabel.value,
             city: this.form.city.value,
             address: this.form.streetNumber.value + ' ' + this.form.streetName.value,
             location: `${this.form.latitude.value},${this.form.longitude.value}`,
+            title: this.form.title.value,
             description: this.form.description.value,
             firstname: this.form.firstname.value,
             lastname: this.form.lastname.value,

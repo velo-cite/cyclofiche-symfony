@@ -1,0 +1,15 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ 'admin.issue.control'|trans }} {{ issue.reference }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'admin.issue.control'|trans }} {{ issue.reference }}</h1>
+
+    <p>{{ issue.description|nl2br }}</p>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary">{{ 'front.button.save'|trans }}</button>
+        <a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ 'admin.general.cancel'|trans }}</a>
+    {{ form_end(form) }}
+{% endblock %}

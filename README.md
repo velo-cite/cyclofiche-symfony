@@ -29,9 +29,9 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 
 avoir la possibilité d'envoyer 3 photos
 
-controle de la cyclo (titre, catégorie)
+✅ controle de la cyclo (titre, catégorie) — fait : titre facultatif à la saisie, « Contrôler » dans l'admin pour les modérateurs
 
-lors de la validation : afficher les autres cyclofiches lors de la validation
+✅ lors de la validation : afficher les autres cyclofiches lors de la validation — fait : fiches dans un rayon de 300 m sur la fiche admin
 ✅ nommer automatiquement la cyclo (numéro : F ANNÉE MOIS 03) — fait : `F-2026-12-03`, numérotation remise à 01 chaque mois
 
 automatiser envoie sur slack

@@ -16,6 +16,14 @@
                 <td class="issue-state">{{ issue.stateLabel }}</td>
             </tr>
             <tr>
+                <th>{{ 'admin.issue.issueTitle'|trans }}</th>
+                <td>{{ issue.title }}</td>
+            </tr>
+            <tr>
+                <th>{{ 'admin.issue.category'|trans }}</th>
+                <td>{{ issue.category.libelle }}</td>
+            </tr>
+            <tr>
                 <th>{{ 'admin.issue.createdAt'|trans }}</th>
                 <td>{{ issue.createdAt|date('d/m/Y H:i') }}</td>
             </tr>
@@ -55,10 +63,30 @@
     </table>
 
     <div class="mb-3">
+        {% if is_granted('ROLE_MODERATOR') %}
+            <a class="btn btn-secondary" href="{{ path('app_admin_issue_edit', {id: issue.id}) }}">{{ 'admin.issue.control'|trans }}</a>
+        {% endif %}
         {% for transition in workflow_transitions(issue) %}
             <a class="btn {{ transition.name in ['refuse', 'refuse_intervention'] ? 'bg-danger' : 'bg-success' }}" href="{{ path('app_admin_issue_transition', {id: issue.id, transition: transition.name}) }}">{{ ('admin.issue.transitions.' ~ transition.name)|trans }}</a>
         {% endfor %}
     </div>
+
+    <h2>{{ 'admin.issue.nearby'|trans }}</h2>
+    <table class="table issue-nearby">
+        <tbody>
+        {% for nearby in nearbyIssues %}
+            <tr>
+                <td><a href="{{ path('app_admin_issue_show', {id: nearby.issue.id}) }}">{{ nearby.issue.reference }}</a></td>
+                <td>{{ nearby.issue.title ?: nearby.issue.category.libelle }}</td>
+                <td>{{ nearby.issue.stateLabel }}</td>
+                <td>{{ nearby.issue.createdAt|date('d/m/Y') }}</td>
+                <td>{{ nearby.distance }} m</td>
+            </tr>
+        {% else %}
+            <tr><td>{{ 'admin.issue.noNearby'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
 
     <h2>{{ 'admin.issue.history'|trans }}</h2>
     <table class="table issue-history">

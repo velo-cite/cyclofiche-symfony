@@ -2,11 +2,13 @@
 
 namespace App\Controller\Admin;
 
-use App\Entity\Admin\Moderator;
 use App\Entity\Issue;
+use App\Form\Admin\IssueControlType;
 use App\Form\Admin\IssueTransitionType;
+use App\Model\Admin\IssueControlled;
 use App\Model\Issue\IssueTransition;
 use App\Repository\IssueRepository;
+use App\Service\NearbyIssueFinder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,10 +36,33 @@ final class IssueController extends AbstractController
     }
 
     #[Route(path: '/{id}', name: 'app_admin_issue_show', methods: ['GET'])]
-    public function show(Issue $issue): Response
+    public function show(Issue $issue, NearbyIssueFinder $nearbyIssueFinder): Response
     {
         return $this->render('admin/issue/show.html.twig', [
             'issue' => $issue,
+            'nearbyIssues' => $nearbyIssueFinder->findNear((string) $issue->getLocation(), exclude: $issue),
+        ]);
+    }
+
+    #[Route(path: '/{id}/edit', name: 'app_admin_issue_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_MODERATOR')]
+    public function edit(Request $request, Issue $issue, EntityManagerInterface $entityManager): Response
+    {
+        $controlled = new IssueControlled($issue->getTitle(), $issue->getCategory());
+        $form = $this->createForm(IssueControlType::class, $controlled);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $issue->control($controlled->title, $controlled->category);
+            $entityManager->flush();
+            $this->addFlash('success', $this->translator->trans('admin.issue.controlled'));
+
+            return $this->redirectToRoute('app_admin_issue_show', ['id' => $issue->getId()]);
+        }
+
+        return $this->render('admin/issue/edit.html.twig', [
+            'issue' => $issue,
+            'form' => $form,
         ]);
     }
 
