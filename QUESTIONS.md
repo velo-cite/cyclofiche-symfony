@@ -171,3 +171,8 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Elle reste : dans le back-office (modération), dans les emails, dans la réponse de l'API et **dans l'adresse
   de la page publique** `/cyclofiche/F-AAAA-MM-NN`. ➜ Faut-il aussi la retirer des emails et de l'URL
   (ex : `/cyclofiche/{id}` ou un identifiant opaque) ?
+
+## Stationnement gênant
+
+- Le lien vers la carte de chaleur a été retiré des menus (demande de Paul). La page `/stationnement-genant` existe
+  toujours mais n'est plus accessible depuis l'application. ➜ La supprimer, ou la réserver au back-office ?

@@ -28,8 +28,6 @@ class MenuHelp {
             <p>Vélo-Cité vérifie la fiche puis la transmet à la Métropole. Suivez son statut dans « Mon compte › Mes cyclofiches » ; un email vous prévient à chaque étape.</p>
             <h3>👍 3. Soutenir</h3>
             <p>Touchez un point de la carte pour voir une fiche. Connecté·e, vous pouvez la soutenir ou indiquer que le problème est réglé.</p>
-            <h3>🚗 Stationnement gênant</h3>
-            <p>Les voitures garées sur les pistes et trottoirs alimentent une carte de chaleur dédiée plutôt que des points individuels.</p>
             <button type="button" data-help-report class="w-full mt-5 bg-white text-sky-600 font-semibold py-3 rounded-xl shadow hover:bg-gray-100">📍 Signaler un problème</button>
         `;
         content.querySelector("[data-help-report]").addEventListener("click", onReport);

@@ -9,9 +9,8 @@ class MenuPrincipal {
         <span aria-hidden="true">📍</span> Signaler un problème
       </button>
 
-      <nav class="grid grid-cols-3 gap-2" aria-label="Menu principal">
+      <nav class="grid grid-cols-2 gap-2" aria-label="Menu principal">
         <button type="button" id="btn-my-account" class="home-tile"><span class="home-tile-icon" aria-hidden="true">👤</span><span data-account-label>Mon compte</span></button>
-        <a href="/stationnement-genant" id="link-heatmap" class="home-tile"><span class="home-tile-icon" aria-hidden="true">🚗</span>Stationnement gênant</a>
         <button type="button" id="btn-help" class="home-tile"><span class="home-tile-icon" aria-hidden="true">❓</span>Comment ça marche ?</button>
       </nav>
     `;
