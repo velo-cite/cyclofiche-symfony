@@ -69,6 +69,31 @@ class MenuAddIssue {
         return uploaded;
     }
 
+    /**
+     * Prévient le cycliste si des cyclofiches encore ouvertes existent déjà tout près (doublons probables).
+     * @returns {Promise<boolean>} true pour envoyer quand même
+     */
+    async confirmNoDuplicate(location) {
+        let nearby = [];
+        try {
+            nearby = await this.api.fetchNearbyIssues(location);
+        } catch (e) {
+            return true; // position inconnue (adresse saisie à la main) : pas de vérification
+        }
+        if (!nearby.length) {
+            return true;
+        }
+        const list = nearby
+            .map(i => `• ${i.reference} — ${i.category ?? ''} (${i.distance} m) : ${i.title || i.description || ''}`)
+            .join('\n');
+
+        return window.confirm(
+            `Des cyclofiches sont déjà ouvertes à proximité :\n${list}\n\n`
+            + `S'il s'agit du même problème, vous pouvez la soutenir depuis la carte.\n`
+            + `Envoyer quand même votre cyclofiche ?`
+        );
+    }
+
     async submit() {
         const data = {
             category: this.form.categoryLabel.value,
@@ -82,6 +107,10 @@ class MenuAddIssue {
             email: this.form.email.value,
             phone: this.form.phone.value,
         };
+
+        if (!(await this.confirmNoDuplicate(data.location))) {
+            return;
+        }
 
         try {
             let res = await this.api.submitIssue(data);

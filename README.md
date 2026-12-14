@@ -51,7 +51,7 @@ Bo :
 ✅ Suivi par mail à chaque changement d'état (de la part de VC ou de la métropole) — fait : mail au cycliste à chaque statut, avec l'explication
 
 ✅ Possibilité d'"upvote" de la part d'autre utilisateur·rice — fait : bouton « Je soutiens » sur la carte (connecté, pas pour sa propre fiche), nombre de soutiens et tri dans l'admin
-voir pour éviter les doublons à la saisie ()
+✅ voir pour éviter les doublons à la saisie — fait : `GET /api/issues/nearby` (fiches ouvertes à moins de 100 m), avertissement avant l'envoi avec invitation à soutenir la fiche existante
 
 ✅ Statut : (avec une explication obligatoire ?) — fait : workflow `cyclofiche`, explication obligatoire dans l'admin (cf. QUESTIONS.md)
 - Refusé (par Vélo-Cité)

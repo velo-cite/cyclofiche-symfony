@@ -96,3 +96,10 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Il faut être connecté pour soutenir une fiche ; on ne peut pas soutenir la sienne ; un soutien peut être retiré.
 - Le nombre de soutiens est public (carte, API) et sert de tri dans l'admin. Il ne modifie pas la priorité
   (le README précise « pas de gestion des priorités »). ➜ OK ? Faut-il aussi soutenir les fiches clôturées ?
+
+## Doublons
+
+- Avant l'envoi, le front liste les fiches **encore ouvertes** à moins de **100 m** (toutes catégories confondues)
+  et demande confirmation. Sans position GPS/marqueur (adresse saisie à la main), aucune vérification n'est faite.
+  ➜ Rayon et filtre par catégorie à ajuster ? Faut-il géocoder les adresses saisies à la main ?
+- Les modérateurs voient aussi les fiches proches (300 m) sur la page d'une fiche.

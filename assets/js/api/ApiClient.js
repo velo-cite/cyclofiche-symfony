@@ -232,6 +232,14 @@ export class ApiClient {
         return body;
     }
 
+    async fetchNearbyIssues(location) {
+        const res = await fetch(`${this.baseUrl}/issues/nearby?location=${encodeURIComponent(location)}`, {
+            headers: { 'Accept': 'application/json' },
+        });
+        if (!res.ok) throw new Error('Position invalide');
+        return res.json();
+    }
+
     async voteIssue(issueId) {
         return this.postWithAuth(`/issues/${issueId}/votes`);
     }
