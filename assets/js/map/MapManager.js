@@ -64,20 +64,32 @@ export class MapManager {
 
     openIssuePopup(issue, lngLat) {
         const photo = issue.photos?.[0];
-        const title = issue.title || issue.category?.libelle || 'Cyclofiche';
+        const category = issue.category?.libelle;
+        const title = issue.title || category || 'Cyclofiche';
+        const address = [issue.address, issue.city].map(v => (v ?? '').trim()).filter(Boolean).join(', ');
+        const votes = issue.voteCount ?? 0;
+        const tone = ['resolved'].includes(issue.state) ? 'resolved'
+            : (['refused', 'intervention_refused'].includes(issue.state) ? 'refused' : 'open');
 
         const popupContent = `
-            <div class="text-gray-800" style="max-width: 240px;">
-                <p class="text-xs text-gray-500">${escapeHtml(issue.reference ?? '')}</p>
-                <h3 class="font-semibold">${escapeHtml(title)}</h3>
-                <p class="text-sm">${escapeHtml(issue.stateLabel ?? issue.state)}</p>
-                ${photo ? `<img src="${escapeHtml(photo.url)}" alt="" class="w-full h-24 object-cover rounded mt-1">` : ''}
-                ${issue.url ? `<a href="${escapeHtml(issue.url)}" class="inline-block mt-2 text-sky-700 font-semibold underline">Voir la fiche</a>` : ''}
-            </div>
+            <article class="issue-popup-card">
+                ${photo ? `<img src="${escapeHtml(photo.url)}" alt="" class="issue-popup-photo">` : ''}
+                <div class="issue-popup-body">
+                    <div class="issue-popup-meta">
+                        <span class="issue-popup-ref">${escapeHtml(issue.reference ?? '')}</span>
+                        <span class="issue-popup-state issue-popup-state--${tone}">${escapeHtml(issue.stateLabel ?? issue.state)}</span>
+                    </div>
+                    <h3 class="issue-popup-title">${escapeHtml(title)}</h3>
+                    ${category && category !== title ? `<p class="issue-popup-line">🏷️ ${escapeHtml(category)}</p>` : ''}
+                    ${address ? `<p class="issue-popup-line">📍 ${escapeHtml(address)}</p>` : ''}
+                    <p class="issue-popup-line">👍 ${votes} soutien${votes > 1 ? 's' : ''}</p>
+                    ${issue.url ? `<a href="${escapeHtml(issue.url)}" class="issue-popup-link">Voir la fiche →</a>` : ''}
+                </div>
+            </article>
         `;
 
         this.popup?.remove();
-        this.popup = new maplibregl.Popup({ offset: 25 })
+        this.popup = new maplibregl.Popup({ offset: 14, maxWidth: '280px', className: 'issue-popup', focusAfterOpen: false })
             .setLngLat(lngLat)
             .setHTML(popupContent)
             .addTo(this.map);

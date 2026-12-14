@@ -51,3 +51,46 @@ select {
 .marker-drop {
     animation: marker-drop 0.3s linear forwards 1s;
 }
+/* Popup d'une cyclofiche sur la carte */
+.issue-popup .maplibregl-popup-content {
+    @apply p-0 rounded-xl shadow-xl overflow-hidden;
+}
+.issue-popup .maplibregl-popup-close-button {
+    @apply top-1.5 right-1.5 w-7 h-7 rounded-full bg-white/90 text-gray-700 text-lg leading-none shadow hover:bg-white;
+}
+.issue-popup-card {
+    @apply w-64 text-gray-800 font-sans;
+}
+.issue-popup-photo {
+    @apply w-full h-32 object-cover;
+}
+.issue-popup-body {
+    @apply p-3 space-y-1;
+}
+.issue-popup-meta {
+    @apply flex items-center gap-2 flex-wrap pr-6;
+}
+.issue-popup-ref {
+    @apply text-xs font-mono text-gray-500;
+}
+.issue-popup-state {
+    @apply text-xs font-medium rounded-full px-2 py-0.5;
+}
+.issue-popup-state--open {
+    @apply bg-yellow-100 text-yellow-900;
+}
+.issue-popup-state--resolved {
+    @apply bg-green-100 text-green-800;
+}
+.issue-popup-state--refused {
+    @apply bg-red-100 text-red-800;
+}
+.issue-popup-title {
+    @apply text-base font-semibold leading-snug pt-1;
+}
+.issue-popup-line {
+    @apply text-sm text-gray-600;
+}
+.issue-popup-link {
+    @apply block mt-2 text-center bg-velocite hover:bg-sky-600 text-white font-semibold rounded-lg py-2 transition;
+}
