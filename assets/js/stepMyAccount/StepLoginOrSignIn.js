@@ -42,6 +42,7 @@ class StepLoginOrSignIn {
         <input name="lastname" type="text" placeholder="Nom" class="input" />
         <input name="password" type="password" placeholder="Mot de passe" class="input" />
         <input name="passwordRepeated" type="password" placeholder="Mot de passe" class="input" />
+        <p class="text-xs">Vos données servent uniquement au suivi de vos signalements. <a href="/confidentialite" target="_blank" rel="noopener" class="underline">Données personnelles</a></p>
         <button type="button" id="validateInscriptionForm" class="btn w-full bg-blue-500 hover:bg-blue-600">Valider</button>
       </div>
     `;

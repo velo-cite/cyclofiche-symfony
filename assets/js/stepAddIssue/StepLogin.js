@@ -24,7 +24,7 @@ class StepLogin {
 
         this.element.innerHTML = `
       <h2 class="text-xl font-semibold mb-1">Vos coordonnées</h2>
-      <p class="mb-4 text-sm opacity-90">Elles permettent de vous tenir informé·e du suivi. Elles ne sont jamais affichées publiquement.</p>
+      <p class="mb-4 text-sm opacity-90">Elles permettent de vous tenir informé·e du suivi. Elles ne sont jamais affichées publiquement. <a href="/confidentialite" target="_blank" rel="noopener" class="underline">En savoir plus</a></p>
 
       <div class="grid gap-2 mb-4" role="radiogroup">
         <button type="button" data-mode="login" role="radio" class="identity-choice">J'ai déjà un compte</button>

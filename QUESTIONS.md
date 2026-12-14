@@ -219,3 +219,13 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   supprimé », sans email ni téléphone ; cela vaut aussi pour les fiches envoyées sans compte avec la même
   adresse. Soutiens, observations de terrain, demandes de mot de passe et jetons de connexion sont supprimés.
   ➜ Faut-il plutôt supprimer aussi les fiches encore « en attente de traitement » ?
+
+## RGPD : page de confidentialité
+
+- Page `/confidentialite` (données personnelles + mentions légales), liée depuis l'aide, l'étape « Vos
+  coordonnées » du signalement et l'inscription.
+- ➜ **À compléter** dans `templates/privacy.html.twig` : adresse de l'association, directeur·rice de la
+  publication, hébergeur. ➜ À relire par l'association (contact RGPD : contact@velo-cite.org, supposé).
+- Durées annoncées (et appliquées par la purge `app:purge-personal-data`) : 7 jours pour un signalement non
+  confirmé, 30 jours pour un compte jamais confirmé, coordonnées effacées 2 ans après la clôture d'une fiche.
+  ➜ À valider.

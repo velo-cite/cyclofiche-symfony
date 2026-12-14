@@ -1,0 +1,78 @@
+{% extends 'public_base.html.twig' %}
+
+{% block title %}Données personnelles et mentions légales{% endblock %}
+
+{% block body %}
+    {# Les passages [à compléter] sont listés dans QUESTIONS.md (section RGPD : page de confidentialité) #}
+    <section class="bg-white rounded-lg shadow p-5 space-y-4 leading-relaxed">
+        <h1 class="text-2xl font-bold">Données personnelles</h1>
+
+        <div>
+            <h2 class="text-lg font-semibold">Qui traite vos données ?</h2>
+            <p>L'association Vélo-Cité Bordeaux Métropole, responsable du service Cyclofiches.
+                Contact : <a class="underline" href="mailto:contact@velo-cite.org">contact@velo-cite.org</a>.</p>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold">Pourquoi ?</h2>
+            <p>Pour recevoir, modérer et transmettre vos signalements aux services compétents, puis vous informer de
+                leur suivi. Vos coordonnées ne sont jamais affichées publiquement ni utilisées à d'autres fins.</p>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold">Quelles données ?</h2>
+            <ul class="list-disc pl-5">
+                <li>vos nom, prénom, email et, si vous le donnez, votre téléphone ;</li>
+                <li>le contenu de vos signalements : lieu, catégorie, description, photos ;</li>
+                <li>avec un compte : votre mot de passe (chiffré), vos soutiens et observations de terrain.</li>
+            </ul>
+            <p>Sur la carte et la page publique d'une cyclofiche, seuls le lieu, la catégorie, la description, les photos
+                et le suivi sont visibles. Évitez de photographier des visages ou des plaques d'immatriculation.</p>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold">Qui y a accès ?</h2>
+            <ul class="list-disc pl-5">
+                <li>les modérateurs bénévoles de Vélo-Cité ;</li>
+                <li>les agents de Bordeaux Métropole, uniquement pour les cyclofiches qui leur sont transmises, afin de
+                    pouvoir vous recontacter si besoin.</li>
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold">Combien de temps ?</h2>
+            <ul class="list-disc pl-5">
+                <li>un signalement sans compte non confirmé par email est supprimé au bout de 7 jours ;</li>
+                <li>un compte dont l'email n'a jamais été confirmé est supprimé au bout de 30 jours ;</li>
+                <li>2 ans après la clôture d'une cyclofiche (résolue ou refusée), vos coordonnées en sont effacées ;
+                    la cyclofiche reste, sans données personnelles ;</li>
+                <li>avec un compte : jusqu'à sa suppression.</li>
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold">Vos droits</h2>
+            <p>Vous pouvez consulter et corriger vos informations dans « Mon compte », et supprimer votre compte avec
+                « Mon compte › Supprimer mon compte » : vos cyclofiches restent alors sur la carte, sans aucun lien avec
+                vous. Pour toute autre demande (accès, rectification, effacement, opposition), écrivez à
+                <a class="underline" href="mailto:contact@velo-cite.org">contact@velo-cite.org</a>. Vous pouvez aussi
+                saisir la <a class="underline" href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold">Cookies et services tiers</h2>
+            <p>Aucun cookie publicitaire ni de mesure d'audience. L'application garde votre connexion dans votre
+                navigateur (stockage local). Le fond de carte est chargé depuis
+                <a class="underline" href="https://openmaptiles.geo.data.gouv.fr" rel="noopener">openmaptiles.geo.data.gouv.fr</a>
+                (Etalab), qui reçoit votre adresse IP comme pour tout site consulté.</p>
+        </div>
+    </section>
+
+    <section class="bg-white rounded-lg shadow p-5 space-y-2 leading-relaxed">
+        <h2 class="text-xl font-bold">Mentions légales</h2>
+        <p><strong>Éditeur :</strong> Vélo-Cité Bordeaux Métropole, association loi 1901 — [adresse à compléter].</p>
+        <p><strong>Directeur·rice de la publication :</strong> [à compléter].</p>
+        <p><strong>Hébergement :</strong> [hébergeur, adresse à compléter].</p>
+        <p><strong>Fond de carte :</strong> © OpenMapTiles, © contributeurs OpenStreetMap.</p>
+    </section>
+{% endblock %}

@@ -29,6 +29,7 @@ class MenuHelp {
             <h3>👍 3. Soutenir</h3>
             <p>Touchez un point de la carte pour voir une fiche. Connecté·e, vous pouvez la soutenir ou indiquer que le problème est réglé.</p>
             <button type="button" data-help-report class="w-full mt-5 bg-white text-sky-600 font-semibold py-3 rounded-xl shadow hover:bg-gray-100">📍 Signaler un problème</button>
+            <p class="mt-4 text-sm text-center"><a href="/confidentialite" class="underline">Données personnelles et mentions légales</a></p>
         `;
         content.querySelector("[data-help-report]").addEventListener("click", onReport);
         this.element.appendChild(content);
