@@ -41,12 +41,42 @@ document.addEventListener('DOMContentLoaded', async () => {
         mapManager.toggleMarkerOfOther();
     });
 
+    displayServerFlashes();
+
     const page = document.body.dataset.page;
 
     if (page === 'app-verify-email') {
         handleVerifyEmail();
     }
 });
+
+/**
+ * Affiche les messages flash posés côté serveur (ex : après la réinitialisation du mot de passe).
+ */
+function displayServerFlashes() {
+    let flashes = {};
+    try {
+        flashes = JSON.parse(document.body.dataset.flashes || '{}');
+    } catch (e) {
+        return;
+    }
+
+    const escape = (text) => {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    };
+
+    Object.entries(flashes).forEach(([type, messages]) => {
+        messages.forEach(message => {
+            if (type === 'success') {
+                flashbag.success(escape(message));
+            } else {
+                flashbag.error(escape(message));
+            }
+        });
+    });
+}
 
 function handleVerifyEmail() {
     const params = new URLSearchParams(window.location.search);

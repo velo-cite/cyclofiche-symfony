@@ -15,7 +15,7 @@
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>
-<body data-page="{{ app.current_route }}">
+<body data-page="{{ app.current_route }}" data-flashes="{{ app.flashes|json_encode }}">
 <!-- Splash Screen -->
 <div id="splash"
      class="fixed inset-0 bg-velocite flex flex-col items-center justify-center text-white z-50 transition-opacity duration-1000">
