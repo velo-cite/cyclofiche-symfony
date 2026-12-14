@@ -99,7 +99,6 @@ class RegistrationController extends AbstractController
             ], 400);
         }
 
-        $this->addFlash('success', $this->translator->trans('front.user.confirmationEmailDone'));
         $token = $JWTManager->create($user);
 
         // Génération du RefreshToken (valide par ex. 1 mois)

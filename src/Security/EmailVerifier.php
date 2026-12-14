@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -16,6 +17,7 @@ class EmailVerifier
         private VerifyEmailHelperInterface $verifyEmailHelper,
         private MailerInterface $mailer,
         private EntityManagerInterface $entityManager,
+        private UrlGeneratorInterface $urlGenerator,
     ) {
     }
 
@@ -39,11 +41,18 @@ class EmailVerifier
     }
 
     /**
+     * Le lien signé envoyé par email pointe vers la page front ($verifyEmailRouteName), qui transmet
+     * ensuite la query string à l'API. La signature doit donc être vérifiée sur l'URL de la page front,
+     * et non sur celle de l'appel API.
+     *
      * @throws VerifyEmailExceptionInterface
      */
-    public function handleEmailConfirmation(Request $request, User $user): void
+    public function handleEmailConfirmation(Request $request, User $user, string $verifyEmailRouteName = 'app-verify-email'): void
     {
-        $this->verifyEmailHelper->validateEmailConfirmationFromRequest($request, (string) $user->getId(), (string) $user->getEmail());
+        $signedUrl = $this->urlGenerator->generate($verifyEmailRouteName, $request->query->all(), UrlGeneratorInterface::ABSOLUTE_URL);
+        $signedRequest = Request::create($signedUrl, server: $request->server->all());
+
+        $this->verifyEmailHelper->validateEmailConfirmationFromRequest($signedRequest, (string) $user->getId(), (string) $user->getEmail());
 
         $user->confirmeAccount();
 
