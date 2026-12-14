@@ -1,9 +1,9 @@
 {% extends 'admin/base.html.twig' %}
 
-{% block title %}Issue{% endblock %}
+{% block title %}{{ issue.reference }}{% endblock %}
 
 {% block body %}
-    <h1>Issue</h1>
+    <h1 class="issue-title">{{ 'admin.issue.title'|trans }} {{ issue.reference }}</h1>
 
     <table class="table">
         <tbody>

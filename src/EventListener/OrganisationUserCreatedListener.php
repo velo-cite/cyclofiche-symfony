@@ -11,8 +11,7 @@ final readonly class OrganisationUserCreatedListener
 {
     public function __construct(
         private MailerInterface $mailer,
-    )
-    {
+    ) {
     }
 
     #[AsEventListener(event: OrganisationUserAddedEvent::class)]
@@ -28,6 +27,5 @@ final readonly class OrganisationUserCreatedListener
                 'organisationUser' => $event->getOrganisationUser(),
             ])
         );
-
     }
 }

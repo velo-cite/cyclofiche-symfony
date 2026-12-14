@@ -63,6 +63,13 @@ class Issue
     #[Groups(['issue:read'])]
     private \DateTimeImmutable $createdAt;
 
+    /**
+     * Numéro de la cyclofiche (F-ANNÉE-MOIS-NN), attribué à l'enregistrement.
+     */
+    #[ORM\Column(length: 20, unique: true, nullable: true)]
+    #[Groups(['issue:read'])]
+    private ?string $reference = null;
+
     #[ORM\Column(type: Types::TEXT)]
     #[Groups(['issue:read'])]
     private ?string $emailCrypted = null;
@@ -153,6 +160,16 @@ class Issue
     public function getStateLabel(): string
     {
         return IssueStatut::labelOf($this->state);
+    }
+
+    public function getReference(): ?string
+    {
+        return $this->reference;
+    }
+
+    public function defineReference(string $reference): void
+    {
+        $this->reference = $reference;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

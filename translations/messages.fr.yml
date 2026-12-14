@@ -12,6 +12,8 @@ admin:
     validate: 'Valider'
     cancel: 'Annuler'
   issue:
+    title: 'Cyclofiche'
+    reference: 'Numéro'
     state: 'Statut'
     currentState: 'Statut actuel'
     createdAt: 'Créée le'

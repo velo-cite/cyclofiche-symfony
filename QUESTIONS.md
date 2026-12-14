@@ -23,3 +23,11 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   `done` → `resolved`, `ignored` → `intervention_refused`.
 - L'ancien « Rejeter » (retour au demandeur pour complément) est remplacé par « Refuser » (statut final).
   ➜ A-t-on besoin d'un statut « demande de complément » ?
+
+## Numérotation
+
+- Format retenu : `F-AAAA-MM-NN` (ex. `F-2026-12-03`), sur 2 chiffres minimum, remis à 01 chaque mois,
+  attribué dès l'enregistrement de la fiche (avant modération). Les fiches refusées consomment donc un numéro.
+  ➜ Format exact souhaité (avec ou sans tirets) ? Numéroter plutôt à la validation par Vélo-Cité ?
+- Deux fiches créées exactement en même temps pourraient obtenir le même numéro : l'index unique
+  provoque alors une erreur pour la seconde. Acceptable vu le volume ? (sinon : séquence par mois en base)

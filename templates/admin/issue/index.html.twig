@@ -8,7 +8,7 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Id</th>
+                <th>{{ 'admin.issue.reference'|trans }}</th>
                 <th>Type</th>
                 <th>City</th>
                 <th>Address</th>
@@ -19,7 +19,7 @@
         <tbody>
         {% for issue in issues %}
             <tr>
-                <td>{{ issue.id }}</td>
+                <td>{{ issue.reference }}</td>
                 <td>{{ issue.stateLabel }}</td>
                 <td>{{ issue.city }}</td>
                 <td>{{ issue.address }}</td>
