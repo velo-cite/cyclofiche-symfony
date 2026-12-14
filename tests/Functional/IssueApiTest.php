@@ -50,6 +50,24 @@ final class IssueApiTest extends AppWebTestCase
         self::assertSame('En attente de traitement', $data['stateLabel']);
     }
 
+    public function testPhoneIsOptional(): void
+    {
+        $category = $this->createCategory();
+
+        $this->jsonRequest('POST', '/api/issues', [
+            'category' => '/api/issue_categories/'.$category->getId(),
+            'description' => 'Voiture garée sur la piste',
+            'location' => '44.8378,-0.5792',
+            'city' => 'Bordeaux',
+            'address' => '1 cours Victor Hugo',
+            'firstname' => 'Jeanne',
+            'lastname' => 'Vélo',
+            'email' => 'jeanne@example.com',
+        ], contentType: 'application/ld+json');
+
+        self::assertResponseStatusCodeSame(201);
+    }
+
     public function testAnonymousIssueWithoutContactDetailsIsRejected(): void
     {
         $category = $this->createCategory();

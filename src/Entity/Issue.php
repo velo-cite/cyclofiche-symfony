@@ -112,7 +112,7 @@ class Issue
         #[Groups(['issue:read'])]
         private ?User $creator = null,
 
-        #[ORM\Column(length: 255)]
+        #[ORM\Column(length: 255, nullable: true)]
         private ?string $phone = null,
     ) {
         $this->photos = new ArrayCollection();
