@@ -36,17 +36,12 @@ class StepMyProfile {
                     <input name="phone" type="tel" class="input" autocomplete="tel" />
                 </label>
                 <button type="submit" class="btn w-full">Enregistrer</button>
-                <button type="button" data-back class="underline">Retour</button>
             </form>
         `;
         this.form = this.element.querySelector("#profileForm");
         this.flashbag = singletonFlashBag.getInstance();
         this.loader = new LoaderManager("Enregistrement...");
 
-        this.element.querySelector("[data-back]").addEventListener("click", () => {
-            this.hide();
-            this.callbackOnBack();
-        });
         this.form.addEventListener("submit", async (event) => {
             event.preventDefault();
             this.loader.show();

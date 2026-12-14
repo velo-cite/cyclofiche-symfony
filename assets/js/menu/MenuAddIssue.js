@@ -6,14 +6,30 @@ import StepAddress from "../stepAddIssue/StepAddress.js";
 import StepIssueType from "../stepAddIssue/StepIssueType.js";
 import StepDescription from "../stepAddIssue/StepDescription.js";
 import StepPhoto from "../stepAddIssue/StepPhoto.js";
+import { SheetHeader } from "../ui/SheetHeader.js";
 
 class MenuAddIssue {
-    constructor(api) {
+    /**
+     * @param {ApiClient} api
+     * @param {{back: Function, close: Function}} navigation
+     */
+    constructor(api, navigation) {
         this.api = api;
-        // Construire le DOM de ton menu (ou récupérer avec querySelector)
         this.container = document.createElement("div");
         this.container.id = "menuIssue";
-        this.container.className = "fixed z-1 bottom-0 w-full md:max-w-lg -translate-x-1/2 left-1/2 bg-redimportant text-white rounded-t-3xl p-6 rounded-white border hidden";
+        this.container.className = "sheet bg-redimportant hidden";
+
+        this.header = new SheetHeader("Signaler un problème", {
+            onBack: () => navigation.back(),
+            onClose: () => navigation.close(),
+        });
+        this.container.appendChild(this.header.getDOM());
+
+        // Barre de progression du parcours
+        this.progressBar = document.createElement("div");
+        this.progressBar.className = "step-progress";
+        this.progressBar.setAttribute("aria-hidden", "true");
+        this.container.appendChild(this.progressBar);
 
         this.form = document.createElement('form');
         this.form.id = "reportForm";
@@ -34,19 +50,25 @@ class MenuAddIssue {
         // Boutons de navigation
         this.prevBtn = document.createElement('button');
         this.nextBtn = document.createElement('button');
-        this.prevBtn.textContent = "< Précédent";
+        this.prevBtn.type = "button";
+        this.nextBtn.type = "button";
+        this.prevBtn.textContent = "‹ Précédent";
         this.prevBtn.classList.add('btn', 'btn-red');
-        this.nextBtn.textContent = "Suivant >";
-        this.nextBtn.classList.add('btn', 'btn-red');
+        this.nextBtn.textContent = "Suivant ›";
+        this.nextBtn.classList.add('btn', 'btn-red', 'ml-auto');
 
-        this.stepper = new Stepper(steps, this.stepsContainer, this.prevBtn, this.nextBtn, () => this.submit());
+        this.stepper = new Stepper(
+            steps, this.stepsContainer, this.prevBtn, this.nextBtn,
+            () => this.submit(),
+            (progress) => this.renderProgress(progress),
+        );
 
         this.form.appendChild(this.stepsContainer);
         this.container.appendChild(this.form);
 
         // <!-- Navigation -->
         this.divNavigation = document.createElement('div');
-        this.divNavigation.className = "flex justify-between mt-6";
+        this.divNavigation.className = "flex gap-3 mt-6";
         this.divNavigation.appendChild(this.prevBtn);
         this.divNavigation.appendChild(this.nextBtn);
         this.container.appendChild(this.divNavigation);
@@ -120,9 +142,6 @@ class MenuAddIssue {
             }
             window.dispatchEvent(new CustomEvent("issueAdded", {detail: res}));
             this.flashbag.success('Merci pour votre contribution !');
-            this.stepper.reset();
-
-            this.hide();
         } catch (e) {
             console.error(e);
         }
@@ -132,12 +151,37 @@ class MenuAddIssue {
         return this.container;
     }
 
+    renderProgress({ current, total }) {
+        this.header.setSubtitle(`Étape ${current} sur ${total}`);
+        this.header.toggleBack(current > 1);
+        this.progressBar.innerHTML = Array.from({ length: total }, (_, i) =>
+            `<span class="step-progress-segment${i < current ? ' is-done' : ''}"></span>`
+        ).join('');
+    }
+
     show() {
+        // Chaque ouverture repart du début (l'étape de connexion dépend de l'état de connexion)
+        this.stepper.reset();
         this.container.classList.remove("hidden");
+        this.container.scrollTop = 0;
     }
 
     hide() {
         this.container.classList.add("hidden");
+    }
+
+    /** Retour d'un cran : étape précédente s'il y en a une. */
+    back() {
+        if (this.stepper.canGoBack()) {
+            this.stepper.prevStep();
+            return true;
+        }
+        return false;
+    }
+
+    /** Abandon du signalement : formulaire vidé, marqueur retiré. */
+    reset() {
+        this.stepper.reset();
     }
 }
 

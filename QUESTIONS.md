@@ -150,3 +150,15 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - « Modifier mes infos personnelles » permet de changer prénom, nom et téléphone ; **l'email n'est pas modifiable**
   (identifiant du compte, il faudrait revalider la nouvelle adresse). ➜ Faut-il permettre le changement d'email ?
 - Les fiches déjà envoyées gardent le nom et les coordonnées saisis au moment du signalement.
+
+## Navigation des menus du bas
+
+- Tous les menus ont le même en-tête : « ‹ » (retour d'un cran), titre, « ✕ » (retour à l'accueil). Le bouton
+  « retour » du téléphone / navigateur et la touche Échap reviennent aussi d'un cran au lieu de quitter l'appli.
+- Fermer « Signaler un problème » (✕ ou retour depuis la 1re étape) **abandonne le signalement en cours** (saisie
+  effacée, marqueur retiré), sans confirmation. ➜ Faut-il demander confirmation si des champs sont remplis ?
+- « Mon compte » déconnecté ouvre directement Connexion / Inscription ; le bouton de l'accueil affiche alors
+  « Se connecter ».
+- L'ancien bouton « Tutoriel » (inactif) est remplacé par « Comment ça marche ? », une aide courte rédigée par mes
+  soins. ➜ Texte à relire / compléter par Vélo-Cité.
+

@@ -38,6 +38,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         mapManager.dropMarker(latitude, longitude, form);
     });
 
+    window.addEventListener("removeMarker", () => mapManager.removeNewMarker());
+
     window.addEventListener("focusIssue", (e) => {
         mapManager.focusIssue(e.detail.issue, e.detail.bottomPadding);
     });

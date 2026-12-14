@@ -10,6 +10,12 @@ php bin/console lexik:jwt:generate-keypair
 php bin/console tailwind:build
 ```
 
+# Tests
+```bash
+php bin/phpunit                 # back (base de test PostgreSQL, cf. .env.test)
+node --test tests/js/*.test.js  # front : logique JS sans DOM (navigation des menus, positions), Node ≥ 20
+```
+
 # TODO list 
 
 Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspens sont dans [QUESTIONS.md](QUESTIONS.md).

@@ -2,23 +2,29 @@ class MenuPrincipal {
     constructor() {
         this.element = document.createElement("div");
         this.element.id = "menu";
-        this.element.className = "fixed z-10 bottom-0 w-full md:max-w-lg -translate-x-1/2 left-1/2 bg-velocite rounded-t-3xl px-4 sm:px-6 md:px-8 py-4 shadow-lg text-white space-y-3 opacity-95";
+        this.element.className = "sheet bg-velocite pt-4 space-y-3 opacity-95";
 
         this.element.innerHTML = `
-      <button id="btn-signaler-un-probleme" class="w-full bg-white text-sky-600 font-semibold py-2 rounded-lg hover:bg-gray-100">
-        Signaler un problème
+      <button type="button" id="btn-signaler-un-probleme" class="w-full bg-white text-sky-600 font-semibold py-3 rounded-xl shadow hover:bg-gray-100">
+        <span aria-hidden="true">📍</span> Signaler un problème
       </button>
 
-      <a href="/stationnement-genant" class="block text-center text-sm underline hover:text-gray-100">Voir la carte du stationnement gênant</a>
-
-      <div class="flex justify-between">
-        <button id="btn-my-account" class="font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Mon compte</button>
-        <button class="font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Tutoriel</button>
-      </div>
+      <nav class="grid grid-cols-3 gap-2" aria-label="Menu principal">
+        <button type="button" id="btn-my-account" class="home-tile"><span class="home-tile-icon" aria-hidden="true">👤</span><span data-account-label>Mon compte</span></button>
+        <a href="/stationnement-genant" id="link-heatmap" class="home-tile"><span class="home-tile-icon" aria-hidden="true">🚗</span>Stationnement gênant</a>
+        <button type="button" id="btn-help" class="home-tile"><span class="home-tile-icon" aria-hidden="true">❓</span>Comment ça marche ?</button>
+      </nav>
     `;
 
         this.buttonReport = this.element.querySelector("#btn-signaler-un-probleme");
         this.myAccountBtn = this.element.querySelector("#btn-my-account");
+        this.helpBtn = this.element.querySelector("#btn-help");
+        this.accountLabel = this.element.querySelector("[data-account-label]");
+    }
+
+    /** « Mon compte » si connecté, « Se connecter » sinon. */
+    setLogged(isLogged) {
+        this.accountLabel.textContent = isLogged ? "Mon compte" : "Se connecter";
     }
 
     show() {
@@ -39,6 +45,10 @@ class MenuPrincipal {
 
     myAccountClick(callback) {
         this.myAccountBtn.addEventListener("click", callback);
+    }
+
+    onHelpClick(callback) {
+        this.helpBtn.addEventListener("click", callback);
     }
 }
 

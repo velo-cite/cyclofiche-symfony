@@ -127,3 +127,51 @@ select {
 .carousel-dot.is-active {
     @apply bg-white w-4;
 }
+
+/* Menus du bas (« bottom sheets ») */
+.sheet {
+    @apply fixed z-10 bottom-0 left-1/2 -translate-x-1/2 w-full md:max-w-lg rounded-t-3xl shadow-lg text-white px-4 sm:px-6 overflow-y-auto overscroll-contain;
+    max-height: 85vh;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.sheet-header {
+    @apply sticky top-0 z-10 flex items-center gap-2 -mx-4 sm:-mx-6 px-2 pt-3 pb-2 mb-3;
+    background-color: inherit;
+}
+.sheet-header-btn {
+    @apply w-10 h-10 shrink-0 rounded-full text-2xl leading-none flex items-center justify-center hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white;
+}
+.sheet-header-titles {
+    @apply flex-1 min-w-0 text-center;
+}
+.sheet-header-title {
+    @apply text-lg font-semibold truncate;
+}
+.sheet-header-subtitle {
+    @apply text-xs opacity-90;
+}
+.sheet-item {
+    @apply w-full flex items-center gap-3 py-3 px-4 rounded-xl border border-white/70 font-medium text-left hover:bg-white hover:text-sky-700 transition;
+}
+.sheet-item::after {
+    content: '›' / '';
+    @apply ml-auto text-xl leading-none opacity-70;
+}
+.home-tile {
+    @apply flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border border-white/70 text-sm font-medium text-center hover:bg-white hover:text-velocite transition;
+}
+.home-tile-icon {
+    @apply text-xl leading-none;
+}
+.step-progress {
+    @apply flex gap-1 mb-4;
+}
+.step-progress-segment {
+    @apply h-1.5 flex-1 rounded-full bg-white/30;
+}
+.step-progress-segment.is-done {
+    @apply bg-white;
+}
+.sheet-section h3 {
+    @apply font-semibold mt-4 mb-1;
+}

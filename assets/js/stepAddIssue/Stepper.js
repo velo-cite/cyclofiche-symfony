@@ -6,14 +6,16 @@ class Stepper {
      * @param {HTMLElement} prevBtn - bouton "Précédent"
      * @param {HTMLElement} nextBtn - bouton "Suivant"
      * @param {callback} onComplete - callback appelée lorsque le stepper arrive à la fin
+     * @param {callback} onChange - appelée à chaque changement d'étape avec {current, total} (étapes sautées exclues)
      */
-    constructor(steps, container, prevBtn, nextBtn, onComplete = () => {}) {
+    constructor(steps, container, prevBtn, nextBtn, onComplete = () => {}, onChange = () => {}) {
         this.steps = steps;
         this.container = container;
         this.prevBtn = prevBtn;
         this.nextBtn = nextBtn;
         this.currentStepIndex = 0;
         this.onComplete = onComplete;
+        this.onChange = onChange;
         this.flashbag = singletonFlashBag.getInstance();
 
         this._init();
@@ -52,22 +54,25 @@ class Stepper {
     }
 
     _updateButtons() {
-        let prevStep = null;
-        let prevShouldBeSkip = false;
-        if (0 < this.currentStepIndex) {
-            prevStep = this.steps[this.currentStepIndex - 1];
-            if (prevStep && typeof prevStep.shouldBeSkip === "function") {
-                prevShouldBeSkip = prevStep.shouldBeSkip();
-            }
-        }
+        this.prevBtn.classList.toggle("hidden", !this.canGoBack());
+        this.nextBtn.textContent = this.currentStepIndex === this.steps.length - 1 ? "Envoyer" : "Suivant ›";
+        this.onChange(this.progress());
+    }
 
-        if (this.currentStepIndex === 0) {
-            this.prevBtn.classList.toggle("hidden", true);
-        } else {
-            this.prevBtn.classList.toggle("hidden", prevShouldBeSkip);
-        }
+    _isSkipped(step) {
+        return typeof step.shouldBeSkip === "function" && step.shouldBeSkip();
+    }
 
-        this.nextBtn.textContent = this.currentStepIndex === this.steps.length - 1 ? "Terminer" : "Suivant >";
+    /** Position dans le parcours, sans compter les étapes sautées (ex : connexion déjà faite). */
+    progress() {
+        const active = this.steps.filter(step => !this._isSkipped(step));
+        const current = this.steps.slice(0, this.currentStepIndex + 1).filter(step => !this._isSkipped(step)).length;
+        return { current: Math.max(current, 1), total: active.length };
+    }
+
+    /** Une étape précédente (non sautée) existe-t-elle ? */
+    canGoBack() {
+        return this.currentStepIndex > 0 && !this._isSkipped(this.steps[this.currentStepIndex - 1]);
     }
 
     nextStep() {
@@ -97,7 +102,7 @@ class Stepper {
     }
 
     prevStep() {
-        if (this.currentStepIndex === 0) return;
+        if (!this.canGoBack()) return;
 
         this.steps[this.currentStepIndex].hide();
         this.currentStepIndex--;

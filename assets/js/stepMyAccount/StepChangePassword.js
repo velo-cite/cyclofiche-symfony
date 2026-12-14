@@ -26,18 +26,12 @@ class StepChangePassword {
                 </label>
                 <p class="text-xs">Choisissez un mot de passe long et difficile à deviner (une phrase par exemple).</p>
                 <button type="submit" class="btn w-full">Changer le mot de passe</button>
-                <button type="button" data-back class="underline">Retour</button>
             </form>
         `;
         this.form = this.element.querySelector("#changePasswordForm");
         this.flashbag = singletonFlashBag.getInstance();
         this.loader = new LoaderManager("Enregistrement...");
 
-        this.element.querySelector("[data-back]").addEventListener("click", () => {
-            this.reset();
-            this.hide();
-            this.callbackOnBack();
-        });
         this.form.addEventListener("submit", async (event) => {
             event.preventDefault();
             if (this.form.newPassword.value !== this.form.confirmPassword.value) {
@@ -69,6 +63,8 @@ class StepChangePassword {
     }
 
     hide() {
+        // ne laisse pas les mots de passe saisis traîner dans un écran masqué
+        this.reset();
         this.element.classList.add("hidden");
     }
 

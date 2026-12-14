@@ -23,7 +23,6 @@ class StepMyIssues {
             <h2 class="text-xl font-semibold mb-4">Mes cyclofiches</h2>
             <button type="button" id="myIssuesNotify" class="btn mb-3 hidden">🔔 Me prévenir des mises à jour</button>
             <div id="myIssuesList" class="space-y-3 max-h-96 overflow-y-auto"></div>
-            <button type="button" id="myIssuesBack" class="underline mt-4">Retour</button>
         `;
         this.list = this.element.querySelector("#myIssuesList");
         this.issues = new Map();
@@ -51,10 +50,6 @@ class StepMyIssues {
             } catch (err) {
                 this.flashbag.error(err.message);
             }
-        });
-        this.element.querySelector("#myIssuesBack").addEventListener("click", () => {
-            this.hide();
-            this.callbackOnBack();
         });
 
         this.flashbag = singletonFlashBag.getInstance();

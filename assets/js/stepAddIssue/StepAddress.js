@@ -93,6 +93,7 @@ class StepAddress {
             else input.value = "";
         });
         this.manualAddress.classList.add("hidden");
+        window.dispatchEvent(new CustomEvent("removeMarker"));
     }
 
     show() {

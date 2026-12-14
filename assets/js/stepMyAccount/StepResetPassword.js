@@ -26,12 +26,10 @@ class StepResetPassword {
             <form id="resetRequestForm" class="space-y-3">
                 <input name="email" type="email" placeholder="Votre email" class="input" autocomplete="email" />
                 <button type="submit" id="sendResetLink" class="btn w-full bg-blue-500 hover:bg-blue-600">Envoyer le lien</button>
-                <button type="button" id="backToLogin" class="underline">Retour</button>
             </form>
         `;
 
         this.resetRequestForm = this.element.querySelector("#resetRequestForm");
-        this.backBtn = this.element.querySelector("#backToLogin");
 
         this.flashbag = singletonFlashBag.getInstance();
         this.loader = new LoaderManager("Traitement en cours...");
@@ -62,12 +60,6 @@ class StepResetPassword {
             } finally {
                 this.loader.hide();
             }
-        });
-
-        this.backBtn.addEventListener("click", () => {
-            this.reset();
-            this.hide();
-            this.callbackOnBack();
         });
     }
 
