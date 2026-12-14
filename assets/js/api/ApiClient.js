@@ -210,6 +210,21 @@ export class ApiClient {
         return res.json();
     }
 
+    async uploadPhoto(issueId, token, file) {
+        const body = new FormData();
+        body.append('token', token);
+        body.append('photo', file);
+
+        const res = await fetch(`${this.baseUrl}/issues/${issueId}/photos`, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi de la photo");
+        return data;
+    }
+
     async fetchMyIssues() {
         const res = await this.fetchWithAuth(`${this.baseUrl}/me/issues`);
         if (!res.ok) throw new Error('Erreur lors du chargement de vos cyclofiches');

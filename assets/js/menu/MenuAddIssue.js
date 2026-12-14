@@ -28,7 +28,7 @@ class MenuAddIssue {
             new StepAddress(),
             new StepIssueType(api),
             new StepDescription(),
-            new StepPhoto(),
+            this.stepPhoto = new StepPhoto(),
         ];
 
         // Boutons de navigation
@@ -54,6 +54,21 @@ class MenuAddIssue {
         this.flashbag = singletonFlashBag.getInstance();
     }
 
+    /**
+     * Envoie les photos choisies une fois la fiche créée (avec le jeton remis à la création).
+     */
+    async uploadPhotos(issue) {
+        const uploaded = [];
+        for (const file of this.stepPhoto.getFiles()) {
+            try {
+                uploaded.push(await this.api.uploadPhoto(issue.id, issue.photoUploadToken, file));
+            } catch (e) {
+                this.flashbag.error(`Photo « ${file.name} » non envoyée : ${e.message}`);
+            }
+        }
+        return uploaded;
+    }
+
     async submit() {
         const data = {
             category: this.form.categoryLabel.value,
@@ -66,11 +81,14 @@ class MenuAddIssue {
             lastname: this.form.lastname.value,
             email: this.form.email.value,
             phone: this.form.phone.value,
-            photos: [],
         };
 
         try {
             let res = await this.api.submitIssue(data);
+            const photos = await this.uploadPhotos(res);
+            if (photos.length) {
+                res.photos = photos;
+            }
             window.dispatchEvent(new CustomEvent("issueAdded", {detail: res}));
             this.flashbag.success('Merci pour votre contribution !');
             this.stepper.reset();

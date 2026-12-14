@@ -21,6 +21,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ApiResource(paginationEnabled: false)]
 #[Post(
     uriTemplate: '/issues',
+    normalizationContext: ['groups' => ['issue:read', 'issue:created']],
     denormalizationContext: ['groups' => ['issue:create']],
     input: IssueCreated::class,
     output: Issue::class,
@@ -81,6 +82,16 @@ class Issue
     #[ORM\Column(length: 255, nullable: true)]
     #[Groups(['issue:read'])]
     private ?string $title = null;
+
+    /**
+     * Jeton remis au seul auteur de la fiche (réponse de création) pour y joindre ses photos.
+     */
+    #[ORM\Column(length: 64, nullable: true)]
+    #[Groups(['issue:created'])]
+    private ?string $photoUploadToken = null;
+
+    public const MAX_PHOTOS = 3;
+    public const PHOTO_UPLOAD_DELAY = '+1 day';
 
     #[ORM\Column(type: Types::TEXT)]
     #[Groups(['issue:read'])]
@@ -152,8 +163,31 @@ class Issue
             $created->phone,
         );
         $issue->title = $created->title ?: null;
+        $issue->photoUploadToken = bin2hex(random_bytes(24));
 
         return $issue;
+    }
+
+    public function getPhotoUploadToken(): ?string
+    {
+        return $this->photoUploadToken;
+    }
+
+    /**
+     * L'auteur peut joindre des photos avec son jeton pendant un jour après la création, dans la limite de 3.
+     */
+    public function canUploadPhotoWith(string $token, ?\DateTimeImmutable $now = null): bool
+    {
+        $now ??= new \DateTimeImmutable();
+
+        return null !== $this->photoUploadToken
+            && hash_equals($this->photoUploadToken, $token)
+            && $now <= $this->createdAt->modify(self::PHOTO_UPLOAD_DELAY);
+    }
+
+    public function hasReachedPhotoLimit(): bool
+    {
+        return $this->photos->count() >= self::MAX_PHOTOS;
     }
 
     public function getTitle(): ?string
@@ -318,26 +352,14 @@ class Issue
         return $this->photos;
     }
 
-    public function addPhoto(Photo $photo): static
+    /**
+     * Appelé par le constructeur de Photo.
+     */
+    public function addPhoto(Photo $photo): void
     {
         if (!$this->photos->contains($photo)) {
             $this->photos->add($photo);
-            $photo->setIssue($this);
         }
-
-        return $this;
-    }
-
-    public function removePhoto(Photo $photo): static
-    {
-        if ($this->photos->removeElement($photo)) {
-            // set the owning side to null (unless already changed)
-            if ($photo->getIssue() === $this) {
-                $photo->setIssue(null);
-            }
-        }
-
-        return $this;
     }
 
     public function getAddress(): ?string

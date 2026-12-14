@@ -65,7 +65,7 @@ export class MapManager {
                 <p><strong>Adresse:</strong> ${escapeHtml(issue.address ?? '')}, ${escapeHtml(issue.city ?? '')}</p>
                 <p><strong>Créateur:</strong> ${escapeHtml(issue.creator?.firstname ?? '')} ${escapeHtml(issue.creator?.lastname ?? '')}</p>
                 ${issue.photos?.length ? `<div><strong>Photos:</strong><br>
-                    ${issue.photos.map(p => `<img src="${escapeHtml(p.filename)}" alt="photo issue" style="max-width:100%;margin-top:5px;">`).join('')}
+                    ${issue.photos.map(p => `<img src="${escapeHtml(p.url)}" alt="photo issue" style="max-width:100%;margin-top:5px;">`).join('')}
                 </div>` : ''}
             </div>
         `;

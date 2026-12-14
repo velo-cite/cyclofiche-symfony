@@ -74,3 +74,11 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   signalée en retard sur le tableau de bord. ➜ Seuil à ajuster ? Faut-il relancer automatiquement par mail ?
 - Les délais sont calculés en jours calendaires (week-ends compris).
 - Le tableau de bord de démonstration AdminLTE a été remplacé par ces indicateurs.
+
+## Photos
+
+- Les photos sont envoyées après la création de la fiche, avec un jeton remis uniquement à son auteur et valable
+  **24 h** (3 photos max, 10 Mo max chacune). Elles sont stockées dans `public/uploads/photos/` et donc publiques
+  (affichées sur la carte). ➜ OK ? Faut-il les redimensionner / supprimer les métadonnées EXIF (position GPS) ?
+- Un modérateur ne peut pas encore supprimer une photo inappropriée. ➜ À prévoir ?
+- Pensez à sauvegarder `public/uploads/` et à le rendre persistant en production.

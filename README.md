@@ -27,7 +27,7 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 ✅ automatiser envoie aux antennes locales
 + contact@velo-cite.org + ludo — fait : adresses configurables `NOTIFY_NEW_ISSUE_EMAILS` / `NOTIFY_TRANSMITTED_ISSUE_EMAILS` (cf. QUESTIONS.md)
 
-avoir la possibilité d'envoyer 3 photos
+✅ avoir la possibilité d'envoyer 3 photos — fait : `POST /api/issues/{id}/photos`, étape photos du front, galerie dans l'admin
 
 ✅ controle de la cyclo (titre, catégorie) — fait : titre facultatif à la saisie, « Contrôler » dans l'admin pour les modérateurs
 

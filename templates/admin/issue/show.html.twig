@@ -62,6 +62,14 @@
         </tbody>
     </table>
 
+    {% if issue.photos|length %}
+        <div class="mb-3 issue-photos">
+            {% for photo in issue.photos %}
+                <a href="{{ photo.url }}" target="_blank"><img src="{{ photo.url }}" alt="Photo {{ loop.index }}" style="max-height: 200px; margin-right: 8px;"></a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     <table class="table issue-delays">
         <tbody>
             <tr>
