@@ -7,7 +7,8 @@
  * - « retour » (bouton ‹, touche Échap, retour navigateur) demande d'abord au menu de fermer son
  *   sous-écran (méthode back() qui renvoie true), sinon on revient à l'accueil.
  *
- * Un menu expose show(), hide() et, facultativement, back(): boolean et reset().
+ * Un menu expose show(), hide() et, facultativement, back(): boolean, reset() et confirmLeave(): boolean
+ * (false pour rester, ex : abandon d'un signalement non confirmé).
  */
 export class Navigation {
     /**
@@ -21,6 +22,11 @@ export class Navigation {
         this.hasHistoryEntry = false;
         this.ignoreNextPop = false;
 
+        // un rechargement de page conserve l'état d'historique d'un menu ouvert : on le neutralise
+        if (this.history.state?.cyclofiche) {
+            this.history.replaceState(null, '');
+        }
+
         const onPopState = env.onPopState ?? ((cb) => window.addEventListener('popstate', cb));
         onPopState(() => this._onPopState());
 
@@ -31,6 +37,12 @@ export class Navigation {
         if (menu === this.current) {
             return;
         }
+        if (this.current !== this.home) {
+            if (!this._confirmLeave()) {
+                return;
+            }
+            this.current.reset?.();
+        }
         this.current.hide();
         this.current = menu;
         menu.show();
@@ -40,9 +52,15 @@ export class Navigation {
         }
     }
 
-    /** Retour à l'accueil depuis l'interface (bouton ✕, fin d'un parcours…). */
-    close() {
+    /**
+     * Retour à l'accueil depuis l'interface (bouton ✕, fin d'un parcours…).
+     * @param {{force?: boolean}} options force : sans demander confirmation (parcours terminé)
+     */
+    close({ force = false } = {}) {
         if (this.current === this.home) {
+            return;
+        }
+        if (!force && !this._confirmLeave()) {
             return;
         }
         this._closeCurrent();
@@ -72,12 +90,16 @@ export class Navigation {
         if (this.current === this.home) {
             return;
         }
-        if (this._menuHandlesBack()) {
+        if (this._menuHandlesBack() || !this._confirmLeave()) {
             this.history.pushState({ cyclofiche: 'menu' }, '');
             this.hasHistoryEntry = true;
             return;
         }
         this._closeCurrent();
+    }
+
+    _confirmLeave() {
+        return typeof this.current.confirmLeave !== 'function' || this.current.confirmLeave() !== false;
     }
 
     _menuHandlesBack() {

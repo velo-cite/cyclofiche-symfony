@@ -110,3 +110,74 @@ test('un menu sans méthode back() se ferme directement', () => {
     assert.equal(simple.visible, false);
     assert.equal(home.visible, true);
 });
+
+function guardedMenu(answer) {
+    const menu = fakeMenu('guarded');
+    menu.asked = 0;
+    menu.confirmLeave = () => { menu.asked++; return answer(); };
+    return menu;
+}
+
+test("fermer un menu qui refuse de partir (abandon non confirmé) le laisse ouvert", async () => {
+    const { history, home, nav } = setup();
+    const menu = guardedMenu(() => false);
+    nav.open(menu);
+    nav.close();
+    await Promise.resolve();
+    assert.equal(menu.asked, 1);
+    assert.equal(menu.visible, true);
+    assert.equal(menu.resets, 0);
+    assert.equal(home.visible, false);
+    assert.equal(history.backs, 0);
+});
+
+test("abandon confirmé : le menu se ferme", async () => {
+    const { home, nav } = setup();
+    const menu = guardedMenu(() => true);
+    nav.open(menu);
+    nav.close();
+    await Promise.resolve();
+    assert.equal(menu.visible, false);
+    assert.equal(home.visible, true);
+});
+
+test("retour navigateur refusé : reste ouvert et ré-empile une entrée d'historique", () => {
+    const { history, nav } = setup();
+    const menu = guardedMenu(() => false);
+    nav.open(menu);
+    history.pop();
+    assert.equal(menu.visible, true);
+    assert.equal(history.pushed, 2);
+    history.pop(); // le retour suivant redemande
+    assert.equal(menu.asked, 2);
+});
+
+test("close({force: true}) ne demande pas (ex : fiche envoyée)", async () => {
+    const { home, nav } = setup();
+    const menu = guardedMenu(() => false);
+    nav.open(menu);
+    nav.close({ force: true });
+    await Promise.resolve();
+    assert.equal(menu.asked, 0);
+    assert.equal(home.visible, true);
+});
+
+test("passer d'un menu gardé à un autre demande aussi confirmation", () => {
+    const { nav } = setup();
+    const menu = guardedMenu(() => false);
+    const other = fakeMenu('other');
+    nav.open(menu);
+    nav.open(other);
+    assert.equal(menu.visible, true);
+    assert.equal(other.visible, false);
+});
+
+test("après un rechargement avec un menu ouvert, l'entrée d'historique héritée est neutralisée", () => {
+    const history = fakeHistory();
+    history.state = { cyclofiche: 'menu' };
+    history.replaced = 0;
+    history.replaceState = function (state) { this.state = state; this.replaced++; };
+    new Navigation(fakeMenu('home'), { history, onPopState: (cb) => { history.listener = cb; } });
+    assert.equal(history.replaced, 1);
+    assert.equal(history.state, null);
+});

@@ -179,6 +179,22 @@ class MenuAddIssue {
         return false;
     }
 
+    /** Quelque chose a-t-il été saisi (champ, position, photo) ? */
+    hasUserInput() {
+        const filled = Array.from(this.form.elements).some(el =>
+            !['checkbox', 'radio', 'button', 'submit', 'file'].includes(el.type)
+            && el.tagName !== 'BUTTON'
+            && String(el.value ?? '').trim() !== ''
+        );
+        return filled || this.stepPhoto.getFiles().length > 0;
+    }
+
+    /** Demande confirmation avant d'abandonner un signalement commencé. */
+    confirmLeave() {
+        return !this.hasUserInput()
+            || window.confirm("Abandonner ce signalement ? Les informations saisies seront perdues.");
+    }
+
     /** Abandon du signalement : formulaire vidé, marqueur retiré. */
     reset() {
         this.stepper.reset();

@@ -42,7 +42,7 @@ export class AppController {
         });
 
         window.addEventListener("issueAdded", (e) => {
-            this.nav.close();
+            this.nav.close({ force: true }); // fiche envoyée : rien à abandonner
             mapManager.acceptNewIssue(e.detail);
         });
     }
