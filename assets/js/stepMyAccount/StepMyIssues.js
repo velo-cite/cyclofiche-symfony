@@ -101,10 +101,10 @@ class StepMyIssues {
                         <span class="text-sm">${escapeHtml(issue.stateLabel)}</span>
                         ${this.waitingText(issue)}
                     </summary>
-                    <p class="text-sm mt-2">${escapeHtml(issue.address ?? '')}, ${escapeHtml(issue.city ?? '')}</p>
+                    <p class="text-sm mt-2">${escapeHtml([issue.address, issue.city].map(v => (v ?? '').trim()).filter(Boolean).join(', '))}</p>
                     <p class="text-sm mt-1">${escapeHtml(issue.description ?? '')}</p>
                     <ul class="text-sm mt-2 list-disc ml-4">${history}</ul>
-                    ${FINAL_STATES.includes(issue.state) ? '' : `<button type="button" data-resolve="${issue.id}" class="btn mt-2 bg-green-600 hover:bg-green-700 text-white">C'est résolu !</button>`}
+                    ${FINAL_STATES.includes(issue.state) ? '' : `<button type="button" data-resolve="${issue.id}" class="mt-2 px-4 py-2 rounded bg-green-600 hover:bg-green-700 text-white transition">C'est résolu !</button>`}
                 </details>
             `;
         }).join('');

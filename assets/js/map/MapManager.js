@@ -81,7 +81,7 @@ export class MapManager {
                     ? `<button type="button" data-vote="${issue.id}" class="btn mt-2 bg-blue-600 text-white">${voted ? 'Retirer mon soutien' : 'Je soutiens'}</button>`
                     : ''}
                 ${this.api.isLogged() && !['refused', 'intervention_refused', 'resolved'].includes(issue.state)
-                    ? `<button type="button" data-field-report="${issue.id}" class="btn mt-2 bg-green-600 text-white">Le traitement a été fait</button>`
+                    ? `<button type="button" data-field-report="${issue.id}" class="mt-2 px-4 py-2 rounded bg-green-600 hover:bg-green-700 text-white transition">Le traitement a été fait</button>`
                     : ''}
             </div>
         `;
