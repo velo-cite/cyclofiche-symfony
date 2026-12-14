@@ -23,10 +23,16 @@ final readonly class AccountDeleter
     ) {
     }
 
-    public function delete(User $user): void
+    /**
+     * @param bool $anonymizeIssues false pour un compte jamais confirmé : ses éventuelles fiches envoyées sans
+     *                              compte (email confirmé) ne lui sont pas rattachées
+     */
+    public function delete(User $user, bool $anonymizeIssues = true, bool $flush = true): void
     {
-        foreach ($this->issueRepository->findForUser($user) as $issue) {
-            $issue->anonymize();
+        if ($anonymizeIssues) {
+            foreach ($this->issueRepository->findForUser($user) as $issue) {
+                $issue->anonymize();
+            }
         }
 
         $this->entityManager->createQueryBuilder()
@@ -44,6 +50,8 @@ final readonly class AccountDeleter
             ->execute();
 
         $this->entityManager->remove($user);
-        $this->entityManager->flush();
+        if ($flush) {
+            $this->entityManager->flush();
+        }
     }
 }

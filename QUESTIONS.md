@@ -229,3 +229,13 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Durées annoncées (et appliquées par la purge `app:purge-personal-data`) : 7 jours pour un signalement non
   confirmé, 30 jours pour un compte jamais confirmé, coordonnées effacées 2 ans après la clôture d'une fiche.
   ➜ À valider.
+
+## RGPD : purge automatique
+
+- `php bin/console app:purge-personal-data` (option `--dry-run` pour simuler) : supprime les signalements non
+  confirmés après 7 jours (photos comprises) et les comptes jamais confirmés après 30 jours ; efface les
+  coordonnées des fiches envoyées sans compte 2 ans après leur clôture (résolue, refusée, intervention refusée).
+  Durées modifiables par options.
+- ➜ **À planifier en production** (cron quotidien), par exemple :
+  `0 3 * * * php /chemin/du/projet/bin/console app:purge-personal-data --env=prod`
+- Les comptes existants ont reçu comme date de création la date de la migration (pas de date connue avant).

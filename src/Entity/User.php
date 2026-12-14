@@ -51,6 +51,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read'])]
     private ?string $emailCrypted = null;
 
+    /** Date de création du compte (purge des comptes jamais confirmés). */
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
     public function __construct(
         #[ORM\Column(length: 180)]
         #[Groups(['user:read'])]
@@ -67,6 +71,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     ) {
         $this->issues = new ArrayCollection();
         $this->emailCrypted = md5($this->email);
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 
     public static function create(UserCreated $userCreatedAdmin): self
