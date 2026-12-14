@@ -104,6 +104,7 @@ class StepMyIssues {
                     <p class="text-sm mt-2">${escapeHtml([issue.address, issue.city].map(v => (v ?? '').trim()).filter(Boolean).join(', '))}</p>
                     <p class="text-sm mt-1">${escapeHtml(issue.description ?? '')}</p>
                     <ul class="text-sm mt-2 list-disc ml-4">${history}</ul>
+                    ${issue.url ? `<a href="${escapeHtml(issue.url)}" class="inline-block mt-2 mr-2 text-sky-700 font-semibold underline">Voir la fiche</a>` : ''}
                     ${FINAL_STATES.includes(issue.state) ? '' : `<button type="button" data-resolve="${issue.id}" class="mt-2 px-4 py-2 rounded bg-green-600 hover:bg-green-700 text-white transition">C'est résolu !</button>`}
                 </details>
             `;

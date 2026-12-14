@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="{{ path('app_pwa_manifest') }}"/>
+    <meta name="theme-color" content="#00aeef">
+    {% set title = issue.title ?: issue.category.libelle|default('Cyclofiche') %}
+    <title>{{ issue.reference }} — {{ title }} · Cyclofiche Vélo-Cité</title>
+    <meta name="description" content="{{ issue.description|slice(0, 160) }}">
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    {{ importmap('issue-page') }}
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+<div id="flashContainer" class="fixed z-10 top-0 w-full md:max-w-lg -translate-x-1/2 left-1/2"></div>
+
+<header class="bg-velocite text-white">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="{{ path('app_home') }}" class="font-semibold hover:underline">← Retour à la carte</a>
+        <img src="{{ asset('img/cropped-VELO-CITE-2023_couleur-horizontal-1.png') }}" alt="Vélo-Cité" class="h-8 bg-white rounded px-1">
+    </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <section class="bg-white rounded-lg shadow p-5">
+        <p class="text-sm text-gray-500">
+            <span class="issue-reference font-mono">{{ issue.reference }}</span>
+            · signalée le {{ issue.createdAt|date('d/m/Y') }}
+        </p>
+        <h1 class="text-2xl font-bold mt-1">{{ title }}</h1>
+        <div class="flex flex-wrap gap-2 mt-3">
+            <span class="issue-category text-sm bg-sky-100 text-sky-800 rounded-full px-3 py-1">{{ issue.category.libelle|default('Sans catégorie') }}</span>
+            <span class="issue-state text-sm rounded-full px-3 py-1 {{ issue.state in ['resolved'] ? 'bg-green-100 text-green-800' : (issue.state in ['refused', 'intervention_refused'] ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-900') }}">{{ issue.stateLabel }}</span>
+        </div>
+
+        <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div>
+                <dt class="font-semibold">Adresse</dt>
+                <dd class="issue-address">{{ [issue.address, issue.city]|filter(v => v|trim)|join(', ') ?: 'Non précisée' }}</dd>
+            </div>
+            <div>
+                <dt class="font-semibold">Soutiens</dt>
+                <dd><span data-vote-count>{{ issue.voteCount }}</span> cycliste(s)</dd>
+            </div>
+            {% if issue.waitingFor %}
+                <div>
+                    <dt class="font-semibold">Délai</dt>
+                    <dd>{{ issue.waitingFor == 'moderation' ? 'En attente de relecture par Vélo-Cité' : 'En attente de réponse de la collectivité' }} depuis {{ issue.waitingDelay|duration }}</dd>
+                </div>
+            {% endif %}
+            {% if issue.fieldReportCount %}
+                <div>
+                    <dt class="font-semibold">Observations de terrain</dt>
+                    <dd>{{ issue.fieldReportCount }} cycliste(s) signalent que le traitement a été fait</dd>
+                </div>
+            {% endif %}
+        </dl>
+    </section>
+
+    <section class="bg-white rounded-lg shadow p-5">
+        <h2 class="text-lg font-semibold mb-2">Description</h2>
+        <p class="issue-description whitespace-pre-line">{{ issue.description ?: 'Non précisée' }}</p>
+    </section>
+
+    {% if issue.photos|length %}
+        <section class="bg-white rounded-lg shadow p-5">
+            <h2 class="text-lg font-semibold mb-2">Photos</h2>
+            <div class="issue-photos grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {% for photo in issue.photos %}
+                    <a href="{{ photo.url }}" target="_blank" rel="noopener">
+                        <img src="{{ photo.url }}" alt="Photo {{ loop.index }} de la cyclofiche {{ issue.reference }}" class="w-full h-48 object-cover rounded">
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="bg-white rounded-lg shadow p-5">
+        <h2 class="text-lg font-semibold mb-2">Suivi</h2>
+        <ol class="issue-history border-l-2 border-sky-200 ml-2 space-y-4">
+            <li class="pl-4">
+                <p class="text-sm text-gray-500">{{ issue.createdAt|date('d/m/Y H:i') }}</p>
+                <p class="font-medium">Signalement envoyé</p>
+            </li>
+            {% for change in issue.statusChanges %}
+                <li class="pl-4">
+                    <p class="text-sm text-gray-500">{{ change.changedAt|date('d/m/Y H:i') }}</p>
+                    <p class="font-medium">{{ change.toStateLabel }}</p>
+                    {% if change.comment %}
+                        <p class="text-sm whitespace-pre-line mt-1">{{ change.comment }}</p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <section class="bg-white rounded-lg shadow p-5 hidden"
+             data-issue-actions
+             data-issue-id="{{ issue.id }}"
+             data-issue-closed="{{ issue.state in ['refused', 'intervention_refused', 'resolved'] ? '1' : '0' }}">
+        <h2 class="text-lg font-semibold mb-2">Agir sur cette cyclofiche</h2>
+        <div class="flex flex-wrap gap-2" data-issue-buttons></div>
+    </section>
+    <p class="text-sm text-gray-500" data-issue-login-hint>
+        <a href="{{ path('app_home') }}" class="underline">Connectez-vous</a> depuis la carte pour soutenir cette cyclofiche ou signaler son traitement.
+    </p>
+</main>
+</body>
+</html>

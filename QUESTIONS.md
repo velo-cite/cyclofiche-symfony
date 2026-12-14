@@ -136,3 +136,11 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Les agents de la métropole ne voient (liste, export, fiche) que les fiches **transmises** et celles auxquelles une
   réponse a été donnée. Une fiche déclarée résolue par son auteur avant transmission leur est donc aussi visible.
   ➜ OK ? Faut-il limiter un agent aux fiches de sa commune / de son organisation ?
+
+## Page publique d'une fiche
+
+- `/cyclofiche/F-AAAA-MM-NN` affiche tout ce qui est public : description, photos, suivi avec les explications,
+  soutiens, délais. Elle n'affiche **ni le nom ni les coordonnées** du cycliste, ni le nom du modérateur
+  (la popup affichait le nom du créateur). ➜ OK ? Les fiches « carte de chaleur » n'ont pas de page (404).
+- La popup de la carte se limite au numéro, au titre, au statut, à une photo et au lien « Voir la fiche » ; les
+  boutons « Je soutiens » / « Le traitement a été fait » / « C'est résolu ! » sont sur la page.

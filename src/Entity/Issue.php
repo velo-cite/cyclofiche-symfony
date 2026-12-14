@@ -317,6 +317,15 @@ class Issue
         return IssueStatut::labelOf($this->state);
     }
 
+    /**
+     * Page publique de la fiche.
+     */
+    #[Groups(['issue:read'])]
+    public function getUrl(): ?string
+    {
+        return null !== $this->reference ? '/cyclofiche/'.$this->reference : null;
+    }
+
     public function getReference(): ?string
     {
         return $this->reference;

@@ -1,5 +1,4 @@
 import maplibregl from '../../vendor/maplibre-gl/maplibre-gl.index.js';
-import singletonFlashBag from '../form/flashbag.js';
 // import Point from './point.js'
 
 /**
@@ -21,9 +20,6 @@ export class MapManager {
         });
         this.api = api;
         this.newMarker = null;
-        this.myVotes = new Set();
-        this.myVotesLoaded = false;
-        this.voteCounts = new Map();
         this.issuesData = [];
         this.displayMarkersOfOther = true;
 
@@ -56,101 +52,31 @@ export class MapManager {
             }
         });
 
-        // Popup au clic sur un point
-        this.map.on('click', 'issues-layer', async (e) => {
-            const feature = e.features[0];
-            if (this.api.isLogged() && !this.myVotesLoaded) {
-                await this.loadMyVotes();
-            }
-            const issue = JSON.parse(feature.properties.issue);
-            const voteCount = this.voteCounts.get(issue.id) ?? issue.voteCount ?? 0;
-            const voted = this.myVotes.has(issue.id);
+        // Popup au clic sur un point : l'essentiel, le détail est sur la page de la fiche
+        this.map.on('click', 'issues-layer', (e) => {
+            const issue = JSON.parse(e.features[0].properties.issue);
+            const photo = issue.photos?.[0];
+            const title = issue.title || issue.category?.libelle || 'Cyclofiche';
 
             const popupContent = `
-            <div style="max-width: 300px;">
-                <h3>${escapeHtml(issue.category?.libelle ?? 'Sans catégorie')}</h3>
-                <p><strong>État:</strong> ${escapeHtml(issue.stateLabel ?? issue.state)}</p>
-                <p><strong>Description:</strong> ${escapeHtml(issue.description ?? 'Non précisé')}</p>
-                <p><strong>Adresse:</strong> ${escapeHtml(issue.address ?? '')}, ${escapeHtml(issue.city ?? '')}</p>
-                <p><strong>Créateur:</strong> ${escapeHtml(issue.creator?.firstname ?? '')} ${escapeHtml(issue.creator?.lastname ?? '')}</p>
-                ${issue.photos?.length ? `<div><strong>Photos:</strong><br>
-                    ${issue.photos.map(p => `<img src="${escapeHtml(p.url)}" alt="photo issue" style="max-width:100%;margin-top:5px;">`).join('')}
-                </div>` : ''}
-                <p><strong>Soutiens :</strong> <span data-vote-count>${voteCount}</span></p>
-                ${this.api.isLogged()
-                    ? `<button type="button" data-vote="${issue.id}" class="btn mt-2 bg-blue-600 text-white">${voted ? 'Retirer mon soutien' : 'Je soutiens'}</button>`
-                    : ''}
-                ${this.api.isLogged() && !['refused', 'intervention_refused', 'resolved'].includes(issue.state)
-                    ? `<button type="button" data-field-report="${issue.id}" class="mt-2 px-4 py-2 rounded bg-green-600 hover:bg-green-700 text-white transition">Le traitement a été fait</button>`
-                    : ''}
+            <div class="text-gray-800" style="max-width: 240px;">
+                <p class="text-xs text-gray-500">${escapeHtml(issue.reference ?? '')}</p>
+                <h3 class="font-semibold">${escapeHtml(title)}</h3>
+                <p class="text-sm">${escapeHtml(issue.stateLabel ?? issue.state)}</p>
+                ${photo ? `<img src="${escapeHtml(photo.url)}" alt="" class="w-full h-24 object-cover rounded mt-1">` : ''}
+                ${issue.url ? `<a href="${escapeHtml(issue.url)}" class="inline-block mt-2 text-sky-700 font-semibold underline">Voir la fiche</a>` : ''}
             </div>
         `;
 
-            const popup = new maplibregl.Popup({ offset: 25 })
+            new maplibregl.Popup({ offset: 25 })
                 .setLngLat(e.lngLat)
                 .setHTML(popupContent)
                 .addTo(this.map);
-
-            popup.getElement().querySelector('[data-vote]')?.addEventListener('click', (event) => {
-                this.toggleVote(issue.id, event.target, popup.getElement().querySelector('[data-vote-count]'));
-            });
-
-            popup.getElement().querySelector('[data-field-report]')?.addEventListener('click', (event) => {
-                this.reportFieldTreatment(issue.id, event.target);
-            });
         });
 
         // Changement du curseur
         this.map.on('mouseenter', 'issues-layer', () => this.map.getCanvas().style.cursor = 'pointer');
         this.map.on('mouseleave', 'issues-layer', () => this.map.getCanvas().style.cursor = '');
-    }
-
-    /**
-     * Charge les cyclofiches soutenues par le cycliste connecté.
-     */
-    async loadMyVotes() {
-        this.myVotes = new Set();
-        if (!this.api.isLogged()) {
-            return;
-        }
-        try {
-            this.myVotes = new Set(await this.api.fetchMyVotes());
-            this.myVotesLoaded = true;
-        } catch (e) {
-            // sans conséquence : les boutons afficheront « Je soutiens »
-        }
-    }
-
-    async toggleVote(issueId, button, counter) {
-        const flashbag = singletonFlashBag.getInstance();
-        const voted = this.myVotes.has(issueId);
-        try {
-            const { voteCount } = voted ? await this.api.unvoteIssue(issueId) : await this.api.voteIssue(issueId);
-            voted ? this.myVotes.delete(issueId) : this.myVotes.add(issueId);
-            this.voteCounts.set(issueId, voteCount);
-            counter.textContent = voteCount;
-            button.textContent = voted ? 'Je soutiens' : 'Retirer mon soutien';
-        } catch (err) {
-            flashbag.error(err.message);
-        }
-    }
-
-    /**
-     * Un cycliste connecté signale que le traitement a été effectué (observation de terrain).
-     */
-    async reportFieldTreatment(issueId, button) {
-        const comment = window.prompt('Qu\'avez-vous constaté sur place ? (facultatif)', '');
-        if (comment === null) {
-            return;
-        }
-        const flashbag = singletonFlashBag.getInstance();
-        try {
-            await this.api.reportFieldTreatment(issueId, comment);
-            flashbag.success('Merci ! Vélo-Cité va vérifier et mettre à jour la cyclofiche.');
-            button.remove();
-        } catch (err) {
-            flashbag.error(err.message);
-        }
     }
 
     // 3. Fonction pour ajouter une issue dans le layer
