@@ -1,15 +1,48 @@
 {% extends 'admin/base.html.twig' %}
 
-{% block title %}Issue index{% endblock %}
+{% block title %}{{ 'admin.menu.reportList'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Issue index</h1>
+    <h1>{{ 'admin.menu.reportList'|trans }}</h1>
 
-    <table class="table">
+    <form method="get" class="form-inline mb-3 issue-filters">
+        <select name="city" class="form-control mr-2">
+            <option value="">{{ 'admin.issue.filter.allCities'|trans }}</option>
+            {% for city in cities %}
+                <option value="{{ city }}" {{ filter.city == city ? 'selected' }}>{{ city }}</option>
+            {% endfor %}
+        </select>
+        <select name="category" class="form-control mr-2">
+            <option value="">{{ 'admin.issue.filter.allCategories'|trans }}</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {{ filter.category == category.id ? 'selected' }}>{{ category.libelle }}</option>
+            {% endfor %}
+        </select>
+        <select name="state" class="form-control mr-2">
+            <option value="">{{ 'admin.issue.filter.allStates'|trans }}</option>
+            {% for state in states %}
+                <option value="{{ state.value }}" {{ filter.state == state.value ? 'selected' }}>{{ state.label }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" class="form-control mr-2">
+            <option value="date" {{ filter.sort == 'date' ? 'selected' }}>{{ 'admin.issue.filter.sortDate'|trans }}</option>
+            <option value="category" {{ filter.sort == 'category' ? 'selected' }}>{{ 'admin.issue.filter.sortCategory'|trans }}</option>
+        </select>
+        <select name="direction" class="form-control mr-2">
+            <option value="desc" {{ filter.direction == 'desc' ? 'selected' }}>{{ 'admin.issue.filter.newestFirst'|trans }}</option>
+            <option value="asc" {{ filter.direction == 'asc' ? 'selected' }}>{{ 'admin.issue.filter.oldestFirst'|trans }}</option>
+        </select>
+        <button class="btn btn-primary mr-2">{{ 'admin.issue.filter.apply'|trans }}</button>
+        <a class="btn btn-secondary" href="{{ path('app_admin_issue_export', filter.toQuery) }}">{{ 'admin.issue.filter.export'|trans }}</a>
+    </form>
+
+    <table class="table issues">
         <thead>
             <tr>
                 <th>{{ 'admin.issue.reference'|trans }}</th>
-                <th>Type</th>
+                <th>{{ 'admin.issue.createdAt'|trans }}</th>
+                <th>{{ 'admin.issue.category'|trans }}</th>
+                <th>{{ 'admin.issue.state'|trans }}</th>
                 <th>City</th>
                 <th>Address</th>
                 <th>User</th>
@@ -19,7 +52,9 @@
         <tbody>
         {% for issue in issues %}
             <tr>
-                <td>{{ issue.reference }}</td>
+                <td class="reference">{{ issue.reference }}</td>
+                <td>{{ issue.createdAt|date('d/m/Y') }}</td>
+                <td>{{ issue.category.libelle }}</td>
                 <td>{{ issue.stateLabel }}</td>
                 <td>{{ issue.city }}</td>
                 <td>{{ issue.address }}</td>
@@ -36,10 +71,9 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="11">no records found</td>
+                <td colspan="8">no records found</td>
             </tr>
         {% endfor %}
         </tbody>
     </table>
-
 {% endblock %}

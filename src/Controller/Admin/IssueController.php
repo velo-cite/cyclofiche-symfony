@@ -6,11 +6,16 @@ use App\Entity\Issue;
 use App\Form\Admin\IssueControlType;
 use App\Form\Admin\IssueTransitionType;
 use App\Model\Admin\IssueControlled;
+use App\Model\Admin\IssueFilter;
+use App\Model\Issue\IssueStatut;
 use App\Model\Issue\IssueTransition;
+use App\Repository\IssueCategoryRepository;
 use App\Repository\IssueRepository;
+use App\Service\IssueCsvExporter;
 use App\Service\NearbyIssueFinder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -28,14 +33,35 @@ final class IssueController extends AbstractController
     }
 
     #[Route(name: 'app_admin_issue_index', methods: ['GET'])]
-    public function index(IssueRepository $issueRepository): Response
+    public function index(Request $request, IssueRepository $issueRepository, IssueCategoryRepository $categoryRepository): Response
     {
+        $filter = IssueFilter::fromRequest($request);
+
         return $this->render('admin/issue/index.html.twig', [
-            'issues' => $issueRepository->findAll(),
+            'issues' => $issueRepository->findForAdmin($filter),
+            'filter' => $filter,
+            'cities' => $issueRepository->findCities(),
+            'categories' => $categoryRepository->findBy([], ['libelle' => 'ASC']),
+            'states' => IssueStatut::cases(),
         ]);
     }
 
-    #[Route(path: '/{id}', name: 'app_admin_issue_show', methods: ['GET'])]
+    #[Route(path: '/export', name: 'app_admin_issue_export', methods: ['GET'])]
+    public function export(Request $request, IssueRepository $issueRepository, IssueCsvExporter $exporter): Response
+    {
+        $issues = $issueRepository->findForAdmin(IssueFilter::fromRequest($request));
+
+        $response = new Response($exporter->export($issues));
+        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(
+            HeaderUtils::DISPOSITION_ATTACHMENT,
+            sprintf('cyclofiches-%s.csv', date('Y-m-d')),
+        ));
+
+        return $response;
+    }
+
+    #[Route(path: '/{id}', name: 'app_admin_issue_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Issue $issue, NearbyIssueFinder $nearbyIssueFinder): Response
     {
         return $this->render('admin/issue/show.html.twig', [

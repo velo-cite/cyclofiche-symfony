@@ -40,8 +40,8 @@ automatiser envoie sur slack
 pas de gestion des priorités
 
 Bo : 
-filtre par commune et tri par date ou type
-export csv (avec filtre)
+✅ filtre par commune et tri par date ou type — fait (+ filtres par type et statut)
+✅ export csv (avec filtre) — fait : bouton « Export CSV » de la liste, filtres appliqués
 
 Affichage du délai de traitement / temps de (non) réponse ?
 

@@ -59,3 +59,10 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   ➜ Rayon adapté ? Faut-il plutôt filtrer sur la même catégorie ?
 - Le contrôle permet de modifier le titre et la catégorie (pas la description ni l'adresse), par les modérateurs uniquement,
   quel que soit le statut. ➜ Faut-il aussi pouvoir corriger la description / la localisation ?
+
+## Back-office : liste et export
+
+- Les membres des organisations (métropole) voient toutes les cyclofiches, y compris en attente de modération
+  ou refusées, et peuvent les exporter avec les coordonnées des cyclistes.
+  ➜ Faut-il limiter la métropole aux fiches transmises (et masquer les données personnelles) ?
+- L'export CSV utilise le séparateur « ; » (Excel en français) et contient email et téléphone. OK ?

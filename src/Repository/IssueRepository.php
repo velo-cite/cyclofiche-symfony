@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Issue;
 use App\Entity\User;
+use App\Model\Admin\IssueFilter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -15,6 +16,48 @@ class IssueRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Issue::class);
+    }
+
+    /**
+     * @return list<Issue>
+     */
+    public function findForAdmin(IssueFilter $filter): array
+    {
+        $qb = $this->createQueryBuilder('i')
+            ->addSelect('c')
+            ->join('i.category', 'c');
+
+        if ($filter->city) {
+            $qb->andWhere('i.city = :city')->setParameter('city', $filter->city);
+        }
+        if ($filter->category) {
+            $qb->andWhere('c.id = :category')->setParameter('category', $filter->category);
+        }
+        if ($filter->state) {
+            $qb->andWhere('i.state = :state')->setParameter('state', $filter->state);
+        }
+
+        $direction = 'asc' === $filter->direction ? 'ASC' : 'DESC';
+        if (IssueFilter::SORT_CATEGORY === $filter->sort) {
+            $qb->orderBy('c.libelle', 'ASC')->addOrderBy('i.createdAt', $direction);
+        } else {
+            $qb->orderBy('i.createdAt', $direction);
+        }
+
+        return $qb->addOrderBy('i.id', $direction)->getQuery()->getResult();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function findCities(): array
+    {
+        return $this->createQueryBuilder('i')
+            ->select('DISTINCT i.city')
+            ->where("i.city IS NOT NULL AND i.city <> ''")
+            ->orderBy('i.city', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult();
     }
 
     /**
