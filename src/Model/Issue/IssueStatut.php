@@ -41,6 +41,16 @@ enum IssueStatut: string
         return [self::UNDER_STUDY, self::SCHEDULED, self::PLANNED_MEDIUM_TERM, self::PLANNED_LONG_TERM, self::INTERVENTION_REFUSED, self::RESOLVED];
     }
 
+    /**
+     * Statuts visibles par la collectivité : la fiche lui a été transmise par Vélo-Cité.
+     *
+     * @return list<self>
+     */
+    public static function visibleByOrganisation(): array
+    {
+        return [self::TRANSMITTED, ...self::responses()];
+    }
+
     public function isFinal(): bool
     {
         return in_array($this, [self::REFUSED, self::INTERVENTION_REFUSED, self::RESOLVED], true);

@@ -19,7 +19,16 @@ final class IssueFilter
         public readonly ?string $state = null,
         public readonly string $sort = self::SORT_DATE,
         public readonly string $direction = 'desc',
+        public readonly bool $onlyVisibleByOrganisation = false,
     ) {
+    }
+
+    /**
+     * Restreint la liste aux fiches transmises à la collectivité (agents de la métropole).
+     */
+    public function forOrganisation(): self
+    {
+        return new self($this->city, $this->category, $this->state, $this->sort, $this->direction, true);
     }
 
     public static function fromRequest(Request $request): self

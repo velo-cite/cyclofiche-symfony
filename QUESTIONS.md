@@ -130,3 +130,9 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   ➜ Faut-il de vraies notifications push (application fermée) ? Il faudrait du Web Push (clés VAPID, abonnements
   enregistrés en base, librairie `minishlink/web-push`) — je ne l'ai pas ajouté sans votre accord.
 - Icônes générées à partir du pictogramme du logo (`public/icons/`). ➜ Fournir des icônes officielles ?
+
+## Rôles
+
+- Les agents de la métropole ne voient (liste, export, fiche) que les fiches **transmises** et celles auxquelles une
+  réponse a été donnée. Une fiche déclarée résolue par son auteur avant transmission leur est donc aussi visible.
+  ➜ OK ? Faut-il limiter un agent aux fiches de sa commune / de son organisation ?

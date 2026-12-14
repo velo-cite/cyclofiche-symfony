@@ -15,7 +15,7 @@ php bin/console tailwind:build
 Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspens sont dans [QUESTIONS.md](QUESTIONS.md).
 
 
-- 3 rôles (utilisateurs, modérateurs, modérateurs Bordeaux Métropole)
+- ✅ 3 rôles (utilisateurs, modérateurs, modérateurs Bordeaux Métropole) — fait : cyclistes (API, `ROLE_USER`), modérateurs Vélo-Cité (`ROLE_MODERATOR`, tout l'admin), agents de la métropole (`ROLE_METROPOLE`, uniquement les fiches transmises, réponses aux fiches)
 - ✅ la possibilité de se connecter en simple utilisateur pour consulter ses propres observations — fait : `GET /api/me/issues` et « Mes cyclofiches » dans « Mon compte »
 - un site qui s'adapte à tous les écrans
 - ✅ un envoi automatique de mail aux personnes qui doivent intervenir (l'un des 3 rôles en fonction de ce qui vient d'être réalisé) — fait : `IssueNotifier`

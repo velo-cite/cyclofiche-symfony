@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Issue;
 use App\Entity\User;
 use App\Model\Admin\IssueFilter;
+use App\Model\Issue\IssueStatut;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -38,6 +39,11 @@ class IssueRepository extends ServiceEntityRepository
         }
 
         $direction = 'asc' === $filter->direction ? 'ASC' : 'DESC';
+        if ($filter->onlyVisibleByOrganisation) {
+            $qb->andWhere('i.state IN (:organisationStates)')
+                ->setParameter('organisationStates', array_map(fn (IssueStatut $statut) => $statut->value, IssueStatut::visibleByOrganisation()));
+        }
+
         if (IssueFilter::SORT_CATEGORY === $filter->sort) {
             $qb->orderBy('c.libelle', 'ASC')->addOrderBy('i.createdAt', $direction);
         } elseif (IssueFilter::SORT_VOTES === $filter->sort) {

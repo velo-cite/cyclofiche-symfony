@@ -11,6 +11,7 @@ use App\Model\Issue\IssueStatut;
 use App\Model\Issue\IssueTransition;
 use App\Repository\IssueCategoryRepository;
 use App\Repository\IssueRepository;
+use App\Security\Voter\IssueVoter;
 use App\Service\IssueCsvExporter;
 use App\Service\NearbyIssueFinder;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,7 +36,7 @@ final class IssueController extends AbstractController
     #[Route(name: 'app_admin_issue_index', methods: ['GET'])]
     public function index(Request $request, IssueRepository $issueRepository, IssueCategoryRepository $categoryRepository): Response
     {
-        $filter = IssueFilter::fromRequest($request);
+        $filter = $this->filterFor($request);
 
         return $this->render('admin/issue/index.html.twig', [
             'issues' => $issueRepository->findForAdmin($filter),
@@ -49,7 +50,7 @@ final class IssueController extends AbstractController
     #[Route(path: '/export', name: 'app_admin_issue_export', methods: ['GET'])]
     public function export(Request $request, IssueRepository $issueRepository, IssueCsvExporter $exporter): Response
     {
-        $issues = $issueRepository->findForAdmin(IssueFilter::fromRequest($request));
+        $issues = $issueRepository->findForAdmin($this->filterFor($request));
 
         $response = new Response($exporter->export($issues));
         $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
@@ -64,10 +65,22 @@ final class IssueController extends AbstractController
     #[Route(path: '/{id}', name: 'app_admin_issue_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Issue $issue, NearbyIssueFinder $nearbyIssueFinder): Response
     {
+        $this->denyAccessUnlessGranted(IssueVoter::VIEW, $issue);
+
         return $this->render('admin/issue/show.html.twig', [
             'issue' => $issue,
             'nearbyIssues' => $nearbyIssueFinder->findNear((string) $issue->getLocation(), exclude: $issue),
         ]);
+    }
+
+    /**
+     * Les agents de la collectivité ne voient que les fiches qui leur ont été transmises.
+     */
+    private function filterFor(Request $request): IssueFilter
+    {
+        $filter = IssueFilter::fromRequest($request);
+
+        return $this->isGranted('ROLE_MODERATOR') ? $filter : $filter->forOrganisation();
     }
 
     #[Route(path: '/{id}/edit', name: 'app_admin_issue_edit', methods: ['GET', 'POST'])]
