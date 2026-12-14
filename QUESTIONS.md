@@ -144,3 +144,9 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   (la popup affichait le nom du créateur). ➜ OK ? Les fiches « carte de chaleur » n'ont pas de page (404).
 - La popup de la carte se limite au numéro, au titre, au statut, à une photo et au lien « Voir la fiche » ; les
   boutons « Je soutiens » / « Le traitement a été fait » / « C'est résolu ! » sont sur la page.
+
+## Mon compte
+
+- « Modifier mes infos personnelles » permet de changer prénom, nom et téléphone ; **l'email n'est pas modifiable**
+  (identifiant du compte, il faudrait revalider la nouvelle adresse). ➜ Faut-il permettre le changement d'email ?
+- Les fiches déjà envoyées gardent le nom et les coordonnées saisis au moment du signalement.

@@ -3,6 +3,8 @@ import singletonFlashBag from "../form/flashbag.js";
 import LoaderManager from "../LoaderManager.js";
 import StepResetPassword from "../stepMyAccount/StepResetPassword.js";
 import StepMyIssues from "../stepMyAccount/StepMyIssues.js";
+import StepMyProfile from "../stepMyAccount/StepMyProfile.js";
+import StepChangePassword from "../stepMyAccount/StepChangePassword.js";
 
 class MenuMyAccount {
     constructor(api, comeBackToPrincipalMenuCallback) {
@@ -21,8 +23,8 @@ class MenuMyAccount {
         this.menu.className = "space-y-3";
         this.menu.innerHTML = `
             <button id="btn-my-issues" class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Mes cyclofiches</button>
-            <button class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Modifier mes infos personnelles</button>
-            <button class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Changer de mot de passe</button>
+            <button id="btn-my-profile" class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Modifier mes infos personnelles</button>
+            <button id="btn-change-password" class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Changer de mot de passe</button>
             <button id="btn-connexion" class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Connexion / Inscription</button>
             <button id="btn-deconnexion" class="w-full font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Déconnexion</button>
         `;
@@ -36,6 +38,20 @@ class MenuMyAccount {
         this.btnMyIssues.addEventListener('click', () => {
             this.hideMenu();
             this.stepMyIssues.show();
+        });
+        this.btnMyProfile = this.element.querySelector("#btn-my-profile");
+        this.stepMyProfile = new StepMyProfile(this.api, () => this.showMenu());
+        this.element.appendChild(this.stepMyProfile.getDOM());
+        this.btnMyProfile.addEventListener('click', () => {
+            this.hideMenu();
+            this.stepMyProfile.show();
+        });
+        this.btnChangePassword = this.element.querySelector("#btn-change-password");
+        this.stepChangePassword = new StepChangePassword(this.api, () => this.showMenu());
+        this.element.appendChild(this.stepChangePassword.getDOM());
+        this.btnChangePassword.addEventListener('click', () => {
+            this.hideMenu();
+            this.stepChangePassword.show();
         });
         this.stepResetPassword = new StepResetPassword(
             this.api,
@@ -72,9 +88,9 @@ class MenuMyAccount {
         if (this.api.isLogged()) {
             this.btnConnexion.classList.add("hidden");
             this.btnDeconnexion.classList.remove("hidden");
-            this.btnMyIssues.classList.remove("hidden");
+            [this.btnMyIssues, this.btnMyProfile, this.btnChangePassword].forEach(btn => btn.classList.remove("hidden"));
         } else {
-            this.btnMyIssues.classList.add("hidden");
+            [this.btnMyIssues, this.btnMyProfile, this.btnChangePassword].forEach(btn => btn.classList.add("hidden"));
             this.btnDeconnexion.classList.add("hidden");
             this.btnConnexion.classList.remove("hidden");
             this.stepsContainer.appendChild(this.stepLoginOrSignIn.getDOM());
@@ -105,6 +121,9 @@ class MenuMyAccount {
 
     reset() {
         this.stepMyIssues.hide();
+        this.stepMyProfile.hide();
+        this.stepChangePassword.hide();
+        this.stepChangePassword.reset();
         this.stepResetPassword.hide();
         this.stepResetPassword.reset();
         this.showMenu();

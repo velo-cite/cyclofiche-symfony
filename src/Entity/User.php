@@ -7,7 +7,6 @@ use App\Model\UserCreated;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -88,6 +87,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $userRegistered->lastname,
             $userRegistered->phone,
         );
+    }
+
+    public function updateProfile(string $firstname, string $lastname, ?string $phone): void
+    {
+        $this->firstname = $firstname;
+        $this->lastname = $lastname;
+        $this->phone = $phone;
     }
 
     public function updatePassword(string $password): void
