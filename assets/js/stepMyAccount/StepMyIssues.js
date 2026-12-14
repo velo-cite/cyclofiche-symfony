@@ -2,6 +2,8 @@ import singletonFlashBag from "../form/flashbag.js";
 import LoaderManager from "../LoaderManager.js";
 import { escapeHtml } from "../map/MapManager.js";
 
+export const FINAL_STATES = ['refused', 'intervention_refused', 'resolved'];
+
 /**
  * Liste des cyclofiches de l'utilisateur connecté, avec leur statut et leur historique.
  */
@@ -22,6 +24,12 @@ class StepMyIssues {
             <button type="button" id="myIssuesBack" class="underline mt-4">Retour</button>
         `;
         this.list = this.element.querySelector("#myIssuesList");
+        this.list.addEventListener("click", (event) => {
+            const id = event.target.dataset?.resolve;
+            if (id) {
+                this.resolve(id);
+            }
+        });
         this.element.querySelector("#myIssuesBack").addEventListener("click", () => {
             this.hide();
             this.callbackOnBack();
@@ -30,6 +38,23 @@ class StepMyIssues {
         this.flashbag = singletonFlashBag.getInstance();
         this.loader = new LoaderManager("Chargement de vos cyclofiches...");
         this.hide();
+    }
+
+    async resolve(issueId) {
+        const comment = window.prompt("C'est résolu ? Vous pouvez ajouter un commentaire (facultatif) :", "");
+        if (comment === null) {
+            return;
+        }
+        this.loader.show();
+        try {
+            await this.api.resolveIssue(issueId, comment);
+            this.flashbag.success('Merci ! La cyclofiche est marquée comme résolue.');
+            await this.load();
+        } catch (err) {
+            this.flashbag.error(err.message);
+        } finally {
+            this.loader.hide();
+        }
     }
 
     async load() {
@@ -66,6 +91,7 @@ class StepMyIssues {
                     <p class="text-sm mt-2">${escapeHtml(issue.address ?? '')}, ${escapeHtml(issue.city ?? '')}</p>
                     <p class="text-sm mt-1">${escapeHtml(issue.description ?? '')}</p>
                     <ul class="text-sm mt-2 list-disc ml-4">${history}</ul>
+                    ${FINAL_STATES.includes(issue.state) ? '' : `<button type="button" data-resolve="${issue.id}" class="btn mt-2 bg-green-600 hover:bg-green-700 text-white">C'est résolu !</button>`}
                 </details>
             `;
         }).join('');

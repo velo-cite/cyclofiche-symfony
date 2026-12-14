@@ -58,3 +58,8 @@ framework:
                     guard: "is_granted('ROLE_METROPOLE') or is_granted('ROLE_MODERATOR')"
                     from: [transmitted, under_study, scheduled, planned_medium_term, planned_long_term]
                     to: resolved
+                # Le cycliste constate lui-même que le problème est résolu
+                resolve_by_reporter:
+                    guard: "is_granted('ROLE_USER') and subject.isOwnedBy(user)"
+                    from: [pending, transmitted, under_study, scheduled, planned_medium_term, planned_long_term]
+                    to: resolved

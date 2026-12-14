@@ -1,0 +1,12 @@
+{% extends 'email/issue/_layout.html.twig' %}
+
+{% block content %}
+    <p>Bonjour,</p>
+    <p>Un cycliste signale que le problème de la cyclofiche <strong>{{ issue.reference }}</strong> a été traité.</p>
+
+    {% if comment %}
+        <p><strong>Son observation :</strong><br>{{ comment|nl2br }}</p>
+    {% endif %}
+
+    <p><a href="{{ issue.adminUrl }}">Vérifier et mettre à jour le statut</a></p>
+{% endblock %}

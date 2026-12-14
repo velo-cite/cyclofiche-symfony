@@ -225,6 +225,21 @@ export class ApiClient {
         return data;
     }
 
+    async postWithAuth(path, data = {}) {
+        const res = await this.fetchWithAuth(`${this.baseUrl}${path}`, 'POST', data);
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Une erreur est survenue');
+        return body;
+    }
+
+    async resolveIssue(issueId, comment = '') {
+        return this.postWithAuth(`/issues/${issueId}/resolve`, { comment });
+    }
+
+    async reportFieldTreatment(issueId, comment = '') {
+        return this.postWithAuth(`/issues/${issueId}/field-reports`, { comment });
+    }
+
     async fetchMyIssues() {
         const res = await this.fetchWithAuth(`${this.baseUrl}/me/issues`);
         if (!res.ok) throw new Error('Erreur lors du chargement de vos cyclofiches');

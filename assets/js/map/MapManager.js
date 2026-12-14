@@ -1,4 +1,5 @@
 import maplibregl from '../../vendor/maplibre-gl/maplibre-gl.index.js';
+import singletonFlashBag from '../form/flashbag.js';
 // import Point from './point.js'
 
 /**
@@ -67,18 +68,43 @@ export class MapManager {
                 ${issue.photos?.length ? `<div><strong>Photos:</strong><br>
                     ${issue.photos.map(p => `<img src="${escapeHtml(p.url)}" alt="photo issue" style="max-width:100%;margin-top:5px;">`).join('')}
                 </div>` : ''}
+                ${this.api.isLogged() && !['refused', 'intervention_refused', 'resolved'].includes(issue.state)
+                    ? `<button type="button" data-field-report="${issue.id}" class="btn mt-2 bg-green-600 text-white">Le traitement a été fait</button>`
+                    : ''}
             </div>
         `;
 
-            new maplibregl.Popup({ offset: 25 })
+            const popup = new maplibregl.Popup({ offset: 25 })
                 .setLngLat(e.lngLat)
                 .setHTML(popupContent)
                 .addTo(this.map);
+
+            popup.getElement().querySelector('[data-field-report]')?.addEventListener('click', (event) => {
+                this.reportFieldTreatment(issue.id, event.target);
+            });
         });
 
         // Changement du curseur
         this.map.on('mouseenter', 'issues-layer', () => this.map.getCanvas().style.cursor = 'pointer');
         this.map.on('mouseleave', 'issues-layer', () => this.map.getCanvas().style.cursor = '');
+    }
+
+    /**
+     * Un cycliste connecté signale que le traitement a été effectué (observation de terrain).
+     */
+    async reportFieldTreatment(issueId, button) {
+        const comment = window.prompt('Qu\'avez-vous constaté sur place ? (facultatif)', '');
+        if (comment === null) {
+            return;
+        }
+        const flashbag = singletonFlashBag.getInstance();
+        try {
+            await this.api.reportFieldTreatment(issueId, comment);
+            flashbag.success('Merci ! Vélo-Cité va vérifier et mettre à jour la cyclofiche.');
+            button.remove();
+        } catch (err) {
+            flashbag.error(err.message);
+        }
     }
 
     // 3. Fonction pour ajouter une issue dans le layer

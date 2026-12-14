@@ -82,3 +82,11 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   (affichées sur la carte). ➜ OK ? Faut-il les redimensionner / supprimer les métadonnées EXIF (position GPS) ?
 - Un modérateur ne peut pas encore supprimer une photo inappropriée. ➜ À prévoir ?
 - Pensez à sauvegarder `public/uploads/` et à le rendre persistant en production.
+
+## Résolution par les cyclistes
+
+- L'auteur peut déclarer sa fiche résolue à tout moment (même en attente de modération) : elle passe directement
+  au statut « Intervention effectuée / résolu ». ➜ Faut-il plutôt un statut « résolu selon le cycliste » à valider ?
+- Les observations de terrain des autres cyclistes **ne changent pas** le statut : les modérateurs sont prévenus
+  par mail et décident. Il faut être connecté, une observation par cycliste et par fiche.
+  ➜ Faut-il passer automatiquement en « résolu » au-delà de N observations ?

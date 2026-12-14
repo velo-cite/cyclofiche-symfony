@@ -61,6 +61,15 @@ class Issue
     private ?Moderator $moderator = null;
 
     /**
+     * Observations de terrain d'autres cyclistes (« le traitement a été effectué »).
+     *
+     * @var Collection<int, FieldReport>
+     */
+    #[ORM\OneToMany(targetEntity: FieldReport::class, mappedBy: 'issue', orphanRemoval: true)]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
+    private Collection $fieldReports;
+
+    /**
      * @var Collection<int, IssueStatusChange>
      */
     #[ORM\OneToMany(targetEntity: IssueStatusChange::class, mappedBy: 'issue', cascade: ['persist'], orphanRemoval: true)]
@@ -140,6 +149,7 @@ class Issue
     ) {
         $this->photos = new ArrayCollection();
         $this->statusChanges = new ArrayCollection();
+        $this->fieldReports = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
         $this->emailCrypted = md5($this->email);
     }
@@ -166,6 +176,33 @@ class Issue
         $issue->photoUploadToken = bin2hex(random_bytes(24));
 
         return $issue;
+    }
+
+    /**
+     * Le cycliste est l'auteur de la fiche : créée avec son compte, ou signalée avec son adresse email.
+     */
+    public function isOwnedBy(mixed $user): bool
+    {
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        return $this->creator?->getId() === $user->getId()
+            || 0 === strcasecmp($this->email, (string) $user->getEmail());
+    }
+
+    /**
+     * @return Collection<int, FieldReport>
+     */
+    public function getFieldReports(): Collection
+    {
+        return $this->fieldReports;
+    }
+
+    #[Groups(['issue:read'])]
+    public function getFieldReportCount(): int
+    {
+        return $this->fieldReports->count();
     }
 
     public function getPhotoUploadToken(): ?string

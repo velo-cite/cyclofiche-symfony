@@ -2,6 +2,7 @@
 
 namespace App\Notification;
 
+use App\Entity\FieldReport;
 use App\Entity\Issue;
 use App\Repository\Admin\ModeratorRepository;
 use App\Repository\OrganisationUserRepository;
@@ -65,6 +66,21 @@ class IssueNotifier
                 $comment,
             ),
         };
+    }
+
+    /**
+     * Observation de terrain : les modérateurs sont prévenus pour mettre à jour le statut.
+     */
+    public function onFieldReport(FieldReport $report): void
+    {
+        $issue = $report->getIssue();
+        $this->notifyStaff(
+            $issue,
+            $this->moderatorEmails(),
+            sprintf('Cyclofiche %s : traitement signalé sur le terrain', $issue->getReference()),
+            'email/issue/field_report.html.twig',
+            $report->getComment(),
+        );
     }
 
     private function notifyReporter(Issue $issue, string $transition, ?string $comment): void

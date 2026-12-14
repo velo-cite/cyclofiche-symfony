@@ -45,8 +45,8 @@ Bo :
 
 ✅ Affichage du délai de traitement / temps de (non) réponse ? — fait : délais sur la fiche et la liste admin, tableau de bord, « Mes cyclofiches »
 
-Utilisateur : possibilité de marquer l'observation comme résolue  
-Pour les autres utilisateurs : signaler le traitement effectué (observation de terrain)
+✅ Utilisateur : possibilité de marquer l'observation comme résolue — fait : « C'est résolu ! » dans « Mes cyclofiches » (`POST /api/issues/{id}/resolve`)
+✅ Pour les autres utilisateurs : signaler le traitement effectué (observation de terrain) — fait : bouton sur la carte, modérateurs prévenus, observations visibles dans l'admin
 
 ✅ Suivi par mail à chaque changement d'état (de la part de VC ou de la métropole) — fait : mail au cycliste à chaque statut, avec l'explication
 

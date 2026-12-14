@@ -98,6 +98,21 @@
         {% endfor %}
     </div>
 
+    {% if issue.fieldReports|length %}
+        <h2>{{ 'admin.issue.fieldReports'|trans }}</h2>
+        <table class="table issue-field-reports">
+            <tbody>
+            {% for report in issue.fieldReports %}
+                <tr>
+                    <td>{{ report.createdAt|date('d/m/Y H:i') }}</td>
+                    <td>{{ report.user.firstname }} {{ report.user.lastname }}</td>
+                    <td>{{ report.comment|nl2br }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
     <h2>{{ 'admin.issue.nearby'|trans }}</h2>
     <table class="table issue-nearby">
         <tbody>

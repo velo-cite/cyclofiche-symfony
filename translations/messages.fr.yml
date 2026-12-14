@@ -24,6 +24,7 @@ admin:
     category: 'Catégorie'
     control: 'Contrôler (titre, catégorie)'
     controlled: 'La cyclofiche a été mise à jour.'
+    fieldReports: 'Traitement signalé par des cyclistes (observation de terrain)'
     nearby: 'Autres cyclofiches à proximité (300 m)'
     noNearby: 'Aucune autre cyclofiche à proximité.'
     delays:
@@ -64,6 +65,7 @@ admin:
       plan_long_term: 'Intervention prévue à long terme'
       refuse_intervention: 'Intervention refusée ou impossible'
       resolve: 'Intervention effectuée / résolu'
+      resolve_by_reporter: "Résolu (constaté par l'auteur)"
   category:
     created: 'Categorie créée avec succès.'
     new: "Création d'une nouvelle catégorie"
