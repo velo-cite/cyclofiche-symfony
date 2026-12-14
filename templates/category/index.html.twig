@@ -10,6 +10,7 @@
         <tr>
             <th>Id</th>
             <th>Libelle</th>
+            <th>{{ 'admin.category.hint'|trans }}</th>
             <th>{{ 'admin.category.status'|trans }}</th>
             <th></th>
         </tr>
@@ -19,6 +20,7 @@
             <tr>
                 <td>{{ category.id }}</td>
                 <td>{{ category.libelle }}</td>
+ <td>{{ category.hint }}</td>
                 <td>{{ category.archived ? 'admin.category.isArchived'|trans : '' }}</td>
                 <td>
                     {% if not category.archived %}

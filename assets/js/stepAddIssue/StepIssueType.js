@@ -1,6 +1,12 @@
 class StepIssueType {
-    constructor(api) {
+    /**
+     * @param {ApiClient} api
+     * @param {Function} onHintChange appelée avec le message d'aide de la catégorie choisie (ou null)
+     */
+    constructor(api, onHintChange = () => {}) {
         this.api = api;
+        this.onHintChange = onHintChange;
+        this.hints = {};
         this.element = document.createElement("div");
         this.element.classList.add("step");
 
@@ -9,23 +15,33 @@ class StepIssueType {
           <select name="categoryLabel" id="categoryLabel" required class="input">
             <option value="">-- Choisissez un type --</option>
           </select>
+          <p id="categoryHint" class="mt-2 text-sm bg-yellow-100 text-yellow-900 rounded p-2 hidden"></p>
         `;
 
         this.select = this.element.querySelector("#categoryLabel");
+        this.hint = this.element.querySelector("#categoryHint");
+        this.select.addEventListener("change", () => this.updateHint());
         this.loadCategories();
     }
 
     loadCategories() {
-        const select = this.select;
         this.api.fetchCategories()
-            .then(function (categories) {
-                categories.forEach(function (category) {
+            .then((categories) => {
+                categories.forEach((category) => {
                     const option = document.createElement('option');
                     option.value = category['@id'];
                     option.textContent = category['libelle'];
-                    select.appendChild(option);
-                })
-            })
+                    this.hints[category['@id']] = category['hint'] || null;
+                    this.select.appendChild(option);
+                });
+            });
+    }
+
+    updateHint() {
+        const hint = this.hints[this.select.value] || null;
+        this.hint.textContent = hint || "";
+        this.hint.classList.toggle("hidden", !hint);
+        this.onHintChange(hint);
     }
 
     validate() {
@@ -34,6 +50,7 @@ class StepIssueType {
 
     reset() {
         this.select.value = "";
+        this.updateHint();
     }
 
     show() {

@@ -42,6 +42,7 @@ class AdminFixtures extends Fixture
         $manager->persist($moderator);
 
         $issueChantiers = new IssueCategory('Chantiers');
+        $issueChantiers->defineHint("Merci de penser à prendre en photo l'arrêté affiché sur la barrière.");
         $issueSignalisationMarquageAuSol = new IssueCategory('Signalisation / Marquage au sol');
         $issueStationnementSauvage = new IssueCategory('Stationnement sauvage');
         $issueDeteriorationDeLaChaussee = new IssueCategory('Déterioration de la chaussée');

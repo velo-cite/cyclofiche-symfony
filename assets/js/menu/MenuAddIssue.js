@@ -26,7 +26,7 @@ class MenuAddIssue {
         const steps = [
             new StepLogin(api, () => this.stepper.nextStep()),
             new StepAddress(),
-            new StepIssueType(api),
+            new StepIssueType(api, (hint) => this.stepPhoto.setHint(hint)),
             new StepDescription(),
             this.stepPhoto = new StepPhoto(),
         ];

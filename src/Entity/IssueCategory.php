@@ -39,6 +39,13 @@ class IssueCategory
     #[ORM\Column(options: ['default' => false])]
     private bool $archived = false;
 
+    /**
+     * Message d'aide affiché au cycliste quand il choisit cette catégorie (ex. photo de l'arrêté pour les travaux).
+     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Groups(['issueCategory:read'])]
+    private ?string $hint = null;
+
     public function __construct(
         #[ORM\Column(length: 255)]
         #[Groups(['issue:read', 'issueCategory:read'])]
@@ -53,15 +60,28 @@ class IssueCategory
 
     public static function createFromIssueCategoryCreated(IssueCategoryCreated $issueCategoryCreated): self
     {
-        return new self(
+        $category = new self(
             $issueCategoryCreated->libelle,
             $issueCategoryCreated->image,
         );
+        $category->hint = $issueCategoryCreated->hint ?: null;
+
+        return $category;
     }
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getHint(): ?string
+    {
+        return $this->hint;
+    }
+
+    public function defineHint(?string $hint): void
+    {
+        $this->hint = $hint ?: null;
     }
 
     public function isArchived(): bool

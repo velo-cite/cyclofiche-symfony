@@ -86,4 +86,20 @@ final class CategoryTest extends AppWebTestCase
 
         self::assertResponseStatusCodeSame(403);
     }
+
+    public function testCategoryHintIsExposedToTheApp(): void
+    {
+        $this->createModerator();
+        $this->adminLogin('moderateur@velo-cite.org');
+
+        $crawler = $this->client->request('GET', '/admin/category/new');
+        $this->client->submit($crawler->selectButton('Save')->form([
+            'issue_category_created[libelle]' => 'Chantiers',
+            'issue_category_created[hint]' => "Merci de penser à prendre en photo l'arrêté affiché sur la barrière.",
+        ]));
+        self::assertResponseRedirects('/admin/category');
+
+        $data = $this->jsonRequest('GET', '/api/issue_categories');
+        self::assertSame("Merci de penser à prendre en photo l'arrêté affiché sur la barrière.", $data['member'][0]['hint']);
+    }
 }

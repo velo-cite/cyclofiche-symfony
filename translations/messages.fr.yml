@@ -69,6 +69,8 @@ admin:
     new: "Création d'une nouvelle catégorie"
     add: "Ajouter une nouvelle catégorie"
     delete: 'Supprimer'
+    hint: "Message d'aide"
+    hintHelp: 'Affiché au cycliste quand il choisit cette catégorie.'
     confirmDelete: 'Supprimer cette catégorie ?'
     deleted: 'Catégorie supprimée.'
     archived: "Des cyclofiches utilisent cette catégorie : elle est archivée et n'est plus proposée."

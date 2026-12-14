@@ -64,7 +64,7 @@ voir pour éviter les doublons à la saisie ()
 - Intervention refusée ou impossible / résolu
 - Intervention effectuée / résolu
 
-Travaux : "merci de penser à prendre en photo l'arrêté affiché sur la barrière"
+Travaux : "merci de penser à prendre en photo l'arrêté affiché sur la barrière" ✅ — fait : message d'aide par catégorie (renseigné pour « Chantiers »), affiché au choix du type et à l'étape photos
 
 Stationnement auto gênant illicite : 
 - traitement différencié, heatmap de stationnement gênant. 
