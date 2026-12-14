@@ -39,6 +39,13 @@ admin:
     created: 'Categorie créée avec succès.'
     new: "Création d'une nouvelle catégorie"
     add: "Ajouter une nouvelle catégorie"
+    delete: 'Supprimer'
+    confirmDelete: 'Supprimer cette catégorie ?'
+    deleted: 'Catégorie supprimée.'
+    archived: "Des cyclofiches utilisent cette catégorie : elle est archivée et n'est plus proposée."
+    invalidToken: 'Action expirée, merci de réessayer.'
+    status: 'État'
+    isArchived: 'Archivée'
 
 front:
   issue:

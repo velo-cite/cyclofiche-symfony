@@ -28,7 +28,7 @@ final class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/new', name: 'app_admin_category_new', methods: ['GET', 'POST'])]
+    #[Route('/category/new', name: 'app_admin_category_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(IssueCategoryCreatedType::class);
@@ -43,6 +43,7 @@ final class CategoryController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash('success', $this->translator->trans('admin.category.created'));
+
             return $this->redirectToRoute('app_admin_category_index', [], Response::HTTP_SEE_OTHER);
         }
 
@@ -51,4 +52,25 @@ final class CategoryController extends AbstractController
         ]);
     }
 
+    #[Route('/category/{id}/delete', name: 'app_admin_category_delete', methods: ['POST'])]
+    public function delete(Request $request, IssueCategory $category, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-category'.$category->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('error', $this->translator->trans('admin.category.invalidToken'));
+
+            return $this->redirectToRoute('app_admin_category_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        if ($category->getIssues()->isEmpty()) {
+            $entityManager->remove($category);
+            $this->addFlash('success', $this->translator->trans('admin.category.deleted'));
+        } else {
+            // Des fiches l'utilisent : on la retire seulement des choix proposés
+            $category->archive();
+            $this->addFlash('success', $this->translator->trans('admin.category.archived'));
+        }
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_admin_category_index', [], Response::HTTP_SEE_OTHER);
+    }
 }

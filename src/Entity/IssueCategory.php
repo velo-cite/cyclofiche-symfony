@@ -33,6 +33,12 @@ class IssueCategory
     #[ORM\OneToMany(targetEntity: Issue::class, mappedBy: 'category')]
     private Collection $issues;
 
+    /**
+     * Une catégorie supprimée alors que des fiches l'utilisent est archivée : elle n'est plus proposée.
+     */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $archived = false;
+
     public function __construct(
         #[ORM\Column(length: 255)]
         #[Groups(['issue:read', 'issueCategory:read'])]
@@ -56,6 +62,16 @@ class IssueCategory
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived;
+    }
+
+    public function archive(): void
+    {
+        $this->archived = true;
     }
 
     public function getLibelle(): ?string

@@ -78,7 +78,7 @@ final class AdminTest extends AppWebTestCase
         yield 'organisations' => ['/admin/organisation'];
         yield 'nouvelle organisation' => ['/admin/organisation/new'];
         yield 'catégories' => ['/admin/category'];
-        yield 'nouvelle catégorie' => ['/admin/new'];
+        yield 'nouvelle catégorie' => ['/admin/category/new'];
         yield 'modérateurs' => ['/admin/moderator'];
         yield 'nouveau modérateur' => ['/admin/moderator/new'];
     }
@@ -190,7 +190,7 @@ final class AdminTest extends AppWebTestCase
         $this->createModerator('moderateur@velo-cite.org');
         $this->adminLogin('moderateur@velo-cite.org');
 
-        $crawler = $this->client->request('GET', '/admin/new');
+        $crawler = $this->client->request('GET', '/admin/category/new');
         $this->client->submit($crawler->selectButton('Save')->form(['issue_category_created[libelle]' => 'Éclairage']));
 
         self::assertResponseRedirects('/admin/category');

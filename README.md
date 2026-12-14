@@ -19,7 +19,7 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 - la possibilité de se connecter en simple utilisateur pour consulter ses propres observations
 - un site qui s'adapte à tous les écrans
 - ✅ un envoi automatique de mail aux personnes qui doivent intervenir (l'un des 3 rôles en fonction de ce qui vient d'être réalisé) — fait : `IssueNotifier`
-- des catégories que l'on peut ajouter / supprimer
+- ✅ des catégories que l'on peut ajouter / supprimer — fait : une catégorie utilisée par des fiches est archivée (plus proposée) au lieu d'être supprimée
 
 - pwa (site qui s'installe comme une application) + notification de maj de l'observation.
 

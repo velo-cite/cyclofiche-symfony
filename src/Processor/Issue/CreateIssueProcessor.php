@@ -40,6 +40,10 @@ final class CreateIssueProcessor implements ProcessorInterface
             throw new UnprocessableEntityHttpException('Les champs prénom, nom et email sont obligatoires sans compte utilisateur.');
         }
 
+        if ($data->category->isArchived()) {
+            throw new UnprocessableEntityHttpException('Cette catégorie n\'est plus proposée.');
+        }
+
         $issue = Issue::createFromIssueCreated($data);
 
         try {
