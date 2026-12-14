@@ -38,6 +38,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         mapManager.dropMarker(latitude, longitude, form);
     });
 
+    window.addEventListener("focusIssue", (e) => {
+        mapManager.focusIssue(e.detail.issue, e.detail.bottomPadding);
+    });
+
     displayServerFlashes();
 
     registerServiceWorker();

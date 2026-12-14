@@ -54,10 +54,19 @@ export class MapManager {
         // Popup au clic sur un point : l'essentiel, le détail est sur la page de la fiche
         this.map.on('click', 'issues-layer', (e) => {
             const issue = JSON.parse(e.features[0].properties.issue);
-            const photo = issue.photos?.[0];
-            const title = issue.title || issue.category?.libelle || 'Cyclofiche';
+            this.openIssuePopup(issue, e.lngLat);
+        });
 
-            const popupContent = `
+        // Changement du curseur
+        this.map.on('mouseenter', 'issues-layer', () => this.map.getCanvas().style.cursor = 'pointer');
+        this.map.on('mouseleave', 'issues-layer', () => this.map.getCanvas().style.cursor = '');
+    }
+
+    openIssuePopup(issue, lngLat) {
+        const photo = issue.photos?.[0];
+        const title = issue.title || issue.category?.libelle || 'Cyclofiche';
+
+        const popupContent = `
             <div class="text-gray-800" style="max-width: 240px;">
                 <p class="text-xs text-gray-500">${escapeHtml(issue.reference ?? '')}</p>
                 <h3 class="font-semibold">${escapeHtml(title)}</h3>
@@ -67,15 +76,30 @@ export class MapManager {
             </div>
         `;
 
-            new maplibregl.Popup({ offset: 25 })
-                .setLngLat(e.lngLat)
-                .setHTML(popupContent)
-                .addTo(this.map);
-        });
+        this.popup?.remove();
+        this.popup = new maplibregl.Popup({ offset: 25 })
+            .setLngLat(lngLat)
+            .setHTML(popupContent)
+            .addTo(this.map);
+    }
 
-        // Changement du curseur
-        this.map.on('mouseenter', 'issues-layer', () => this.map.getCanvas().style.cursor = 'pointer');
-        this.map.on('mouseleave', 'issues-layer', () => this.map.getCanvas().style.cursor = '');
+    /**
+     * Centre la carte sur une cyclofiche (ex. depuis « Mes cyclofiches ») et ouvre sa popup.
+     * @param {object} issue
+     * @param {number} bottomPadding hauteur (px) masquée par le menu en bas de l'écran
+     */
+    focusIssue(issue, bottomPadding = 0) {
+        const coords = issue.location?.split(',').map(Number);
+        if (!coords || coords.length !== 2 || coords.some(isNaN)) {
+            return false;
+        }
+        const lngLat = [coords[1], coords[0]];
+        const padding = { top: 40, left: 20, right: 20, bottom: Math.min(bottomPadding + 20, window.innerHeight * 0.7) };
+
+        this.map.once('moveend', () => this.openIssuePopup(issue, lngLat));
+        this.map.flyTo({ center: lngLat, zoom: Math.max(this.map.getZoom(), 16), padding, essential: true });
+
+        return true;
     }
 
     // 3. Fonction pour ajouter une issue dans le layer

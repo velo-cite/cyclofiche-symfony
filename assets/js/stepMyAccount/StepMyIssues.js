@@ -26,10 +26,19 @@ class StepMyIssues {
             <button type="button" id="myIssuesBack" class="underline mt-4">Retour</button>
         `;
         this.list = this.element.querySelector("#myIssuesList");
+        this.issues = new Map();
         this.list.addEventListener("click", (event) => {
             const id = event.target.dataset?.resolve;
             if (id) {
                 this.resolve(id);
+                return;
+            }
+            // Clic sur une fiche : la carte se rend sur le point
+            const details = event.target.closest('summary')?.closest('details');
+            const issue = details && this.issues.get(Number(details.dataset.issueId));
+            if (issue) {
+                const menu = this.element.closest('.fixed') ?? this.element;
+                window.dispatchEvent(new CustomEvent('focusIssue', { detail: { issue, bottomPadding: menu.offsetHeight } }));
             }
         });
         this.notifyBtn = this.element.querySelector("#myIssuesNotify");
@@ -88,6 +97,7 @@ class StepMyIssues {
             return;
         }
 
+        this.issues = new Map(issues.map(issue => [issue.id, issue]));
         this.list.innerHTML = issues.map(issue => {
             const history = (issue.statusChanges || []).map(change => `
                 <li>${new Date(change.changedAt).toLocaleDateString('fr-FR')} : ${escapeHtml(change.toStateLabel)}
@@ -95,7 +105,7 @@ class StepMyIssues {
             `).join('');
 
             return `
-                <details class="bg-white text-gray-800 rounded-lg p-3">
+                <details class="bg-white text-gray-800 rounded-lg p-3" data-issue-id="${issue.id}">
                     <summary class="cursor-pointer">
                         <strong>${escapeHtml(issue.reference)}</strong> — ${escapeHtml(issue.category?.libelle ?? '')}<br>
                         <span class="text-sm">${escapeHtml(issue.stateLabel)}</span>
