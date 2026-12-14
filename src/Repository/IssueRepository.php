@@ -86,13 +86,36 @@ class IssueRepository extends ServiceEntityRepository
      */
     public function findForUser(User $user): array
     {
-        return $this->createQueryBuilder('i')
-            ->where('i.creator = :user OR LOWER(i.email) = LOWER(:email)')
-            ->setParameter('user', $user)
-            ->setParameter('email', $user->getEmail())
-            ->orderBy('i.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
+        return $this->findForReporter($user, null);
+    }
+
+    /**
+     * Fiches d'un même cycliste : créées depuis son compte ou envoyées avec son email (sans compte).
+     *
+     * @return list<Issue>
+     */
+    public function findForReporter(?User $creator, ?string $email): array
+    {
+        $qb = $this->createQueryBuilder('i')->orderBy('i.createdAt', 'DESC');
+        $conditions = [];
+        if ($creator) {
+            $conditions[] = 'i.creator = :creator';
+            $qb->setParameter('creator', $creator);
+        }
+        // l'email saisi sur la fiche et celui du compte (fiches envoyées sans être connecté)
+        $emails = array_values(array_unique(array_filter(array_map(
+            static fn (?string $value) => null !== $value ? mb_strtolower(trim($value)) : null,
+            [$email, $creator?->getEmail()],
+        ))));
+        if ($emails) {
+            $conditions[] = 'LOWER(i.email) IN (:emails)';
+            $qb->setParameter('emails', $emails);
+        }
+        if (!$conditions) {
+            return [];
+        }
+
+        return $qb->where(implode(' OR ', $conditions))->getQuery()->getResult();
     }
 
     //    /**

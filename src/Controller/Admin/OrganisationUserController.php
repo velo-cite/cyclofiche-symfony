@@ -23,8 +23,7 @@ final class OrganisationUserController extends AbstractController
         Organisation $organisation,
         EntityManagerInterface $entityManager,
         EventDispatcherInterface $eventDispatcher,
-    ): Response
-    {
+    ): Response {
         $organisationUserAdded = new OrganisationUserAdded($organisation);
         $form = $this->createForm(OrganisationUserAddedType::class, $organisationUserAdded);
         $form->handleRequest($request);

@@ -1,5 +1,6 @@
 /*
- * Back-office, fiche d'un utilisateur : carte réduite (fond du front) de toutes ses cyclofiches.
+ * Back-office (fiche d'un utilisateur, fiche d'une cyclofiche) : carte réduite (fond du front)
+ * de toutes les cyclofiches d'un cycliste, la fiche consultée mise en avant.
  */
 import './vendor/maplibre-gl/dist/maplibre-gl.min.css';
 import maplibregl from './vendor/maplibre-gl/maplibre-gl.index.js';
@@ -25,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 title: issue.title ?? '',
                 stateLabel: issue.stateLabel ?? '',
                 url: issue.url,
+                current: issue.current === true,
                 tone: FINAL_OK.includes(issue.state) ? 'resolved' : (FINAL_KO.includes(issue.state) ? 'refused' : 'open'),
             },
         }));
@@ -50,19 +52,21 @@ document.addEventListener('DOMContentLoaded', () => {
             id: 'user-issues-layer',
             type: 'circle',
             source: 'user-issues',
+            // la fiche consultée est dessinée au-dessus des autres, plus grosse et cerclée de noir
+            layout: { 'circle-sort-key': ['case', ['get', 'current'], 1, 0] },
             paint: {
-                'circle-radius': 7,
+                'circle-radius': ['case', ['get', 'current'], 11, 7],
                 'circle-color': ['match', ['get', 'tone'], 'resolved', '#16a34a', 'refused', '#6b7280', '#ff0000'],
-                'circle-stroke-width': 2,
-                'circle-stroke-color': '#ffffff',
+                'circle-stroke-width': ['case', ['get', 'current'], 4, 2],
+                'circle-stroke-color': ['case', ['get', 'current'], '#111827', '#ffffff'],
             },
         });
 
         map.on('click', 'user-issues-layer', (e) => {
-            const { title, stateLabel, url } = e.features[0].properties;
+            const { title, stateLabel, url, current } = e.features[0].properties;
             new maplibregl.Popup({ offset: 10 })
                 .setLngLat(e.features[0].geometry.coordinates)
-                .setHTML(`<strong>${escapeHtml(title)}</strong><br><small>${escapeHtml(stateLabel)}</small><br><a href="${escapeHtml(url)}">Voir la fiche</a>`)
+                .setHTML(`<strong>${escapeHtml(title)}</strong><br><small>${escapeHtml(stateLabel)}</small><br>${current ? '<em>Fiche affichée</em>' : `<a href="${escapeHtml(url)}">Voir la fiche</a>`}`)
                 .addTo(map);
         });
         map.on('mouseenter', 'user-issues-layer', () => map.getCanvas().style.cursor = 'pointer');

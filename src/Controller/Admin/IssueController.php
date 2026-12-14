@@ -13,6 +13,7 @@ use App\Repository\IssueCategoryRepository;
 use App\Repository\IssueRepository;
 use App\Security\Voter\IssueVoter;
 use App\Service\IssueCsvExporter;
+use App\Service\IssueMapPoints;
 use App\Service\NearbyIssueFinder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -63,13 +64,21 @@ final class IssueController extends AbstractController
     }
 
     #[Route(path: '/{id}', name: 'app_admin_issue_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Issue $issue, NearbyIssueFinder $nearbyIssueFinder): Response
+    public function show(Issue $issue, NearbyIssueFinder $nearbyIssueFinder, IssueRepository $issueRepository, IssueMapPoints $mapPoints): Response
     {
         $this->denyAccessUnlessGranted(IssueVoter::VIEW, $issue);
+
+        // fiches du même cycliste, limitées à celles que l'utilisateur du back-office peut consulter
+        $reporterIssues = array_values(array_filter(
+            $issueRepository->findForReporter($issue->getCreator(), $issue->getEmail()),
+            fn (Issue $reporterIssue) => $this->isGranted(IssueVoter::VIEW, $reporterIssue),
+        ));
 
         return $this->render('admin/issue/show.html.twig', [
             'issue' => $issue,
             'nearbyIssues' => $nearbyIssueFinder->findNear((string) $issue->getLocation(), exclude: $issue),
+            'reporterIssues' => $reporterIssues,
+            'reporterMapPoints' => $mapPoints->build($reporterIssues, $issue),
         ]);
     }
 

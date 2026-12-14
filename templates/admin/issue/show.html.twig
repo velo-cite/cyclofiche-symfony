@@ -2,6 +2,12 @@
 
 {% block title %}{{ issue.reference }}{% endblock %}
 
+{% block importmap %}
+    {{ importmap('admin') }}
+    {# script séparé : un import cassé d'admin.js ne doit pas empêcher la carte de se charger #}
+    <script type="module">import 'admin-user-map';</script>
+{% endblock %}
+
 {% block body %}
     <h1 class="issue-title">{{ 'admin.issue.title'|trans }} {{ issue.reference }}</h1>
 
@@ -130,6 +136,8 @@
         </table>
         </div>
     {% endif %}
+
+    {% include 'admin/_reporter_issues_map.html.twig' with {issues: reporterIssues, mapPoints: reporterMapPoints, title: 'Cyclofiches du même cycliste', currentIds: [issue.id]} only %}
 
     <h2>{{ 'admin.issue.nearby'|trans }}</h2>
     <div class="table-responsive">

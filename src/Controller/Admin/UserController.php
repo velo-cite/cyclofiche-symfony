@@ -2,11 +2,11 @@
 
 namespace App\Controller\Admin;
 
-use App\Entity\Issue;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\IssueRepository;
 use App\Repository\UserRepository;
+use App\Service\IssueMapPoints;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,22 +47,14 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_user_show', methods: ['GET'])]
-    public function show(User $user, IssueRepository $issueRepository): Response
+    public function show(User $user, IssueRepository $issueRepository, IssueMapPoints $mapPoints): Response
     {
         $issues = $issueRepository->findForUser($user);
 
         return $this->render('admin/user/show.html.twig', [
             'user' => $user,
             'issues' => $issues,
-            // points de la carte (positions invalides filtrées côté carte, comme sur le front)
-            'mapPoints' => array_map(fn (Issue $issue) => [
-                'id' => $issue->getId(),
-                'title' => $issue->getTitle() ?: $issue->getCategory()?->getLibelle(),
-                'location' => $issue->getLocation(),
-                'state' => $issue->getState(),
-                'stateLabel' => $issue->getStateLabel(),
-                'url' => $this->generateUrl('app_admin_issue_show', ['id' => $issue->getId()]),
-            ], $issues),
+            'mapPoints' => $mapPoints->build($issues),
         ]);
     }
 }

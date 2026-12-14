@@ -1,0 +1,39 @@
+{#
+    Carte réduite (fond du front) + liste des fiches d'un cycliste.
+    Variables : issues, mapPoints (IssueMapPoints), title, currentIds (facultatif : fiche(s) mises en avant).
+    La page doit charger le module « admin-user-map » (cf. block importmap de admin/user/show.html.twig).
+#}
+    <div class="card user-issues mt-3">
+        <div class="card-header">
+            <h2 class="card-title">{{ title }} ({{ issues|length }})</h2>
+        </div>
+        <div class="card-body">
+            {% if issues is empty %}
+                <p class="text-muted mb-0">Aucune cyclofiche.</p>
+            {% else %}
+                <div data-user-issues-map data-issues="{{ mapPoints|json_encode }}" class="mb-3 rounded border" style="height: 350px;"></div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Titre</th>
+                                <th>Statut</th>
+                                <th>Créée le</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for issue in issues %}
+                                <tr{% if issue.id in currentIds|default([]) %} class="table-active font-weight-bold"{% endif %}>
+                                    <td><a href="{{ path('app_admin_issue_show', {id: issue.id}) }}">{{ issue.reference }}</a></td>
+                                    <td>{{ issue.title ?: issue.category.libelle|default('') }}</td>
+                                    <td>{{ issue.stateLabel }}</td>
+                                    <td>{{ issue.createdAt|date('d/m/Y') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
