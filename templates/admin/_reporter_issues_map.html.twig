@@ -42,7 +42,7 @@
                                     {% if not issue.location or issue.location == ',' %}<small class="text-muted ml-1" title="Absente de la carte">sans position</small>{% endif %}
                                 </td>
                                 <td>{{ issue.title ?: issue.category.libelle|default('') }}</td>
-                                <td>{{ ui.state_badge(issue) }}</td>
+                                <td>{{ ui.state_label(issue) }}</td>
                                 <td class="text-nowrap">{{ issue.createdAt|date('d/m/Y') }}</td>
                             </tr>
                         {% endfor %}
@@ -53,6 +53,5 @@
     {% endif %}
 </div>
 <style>
-    .user-issues td .badge { white-space: normal; text-align: left; }
     .legend-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; vertical-align: middle; }
 </style>

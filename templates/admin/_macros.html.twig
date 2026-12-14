@@ -1,9 +1,6 @@
-{# Badge de statut d'une cyclofiche (même code couleur que la carte : rouge en cours, vert résolu, gris refusé) #}
-{% macro state_badge(issue, extraClass = '') %}
-    {%- set tone = issue.state in ['resolved'] ? 'success'
-        : (issue.state in ['refused', 'intervention_refused'] ? 'secondary'
-        : (issue.state in ['pending', 'to_check'] ? 'warning' : 'danger')) -%}
-    <span class="badge badge-{{ tone }} {{ extraClass }}">{{ issue.stateLabel }}</span>
+{# Statut d'une cyclofiche, en texte simple (pas de badge ni de couleur dans le back-office) #}
+{% macro state_label(issue, extraClass = '') %}
+    <span class="{{ extraClass }}">{{ issue.stateLabel }}</span>
 {%- endmacro %}
 
 {# Libellé lisible des rôles #}

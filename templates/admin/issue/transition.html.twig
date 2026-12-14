@@ -10,7 +10,7 @@
 {% block body %}
     <div class="card card-outline card-secondary" style="max-width: 720px">
         <div class="card-body py-2">
-            {{ 'admin.issue.currentState'|trans }} : {{ ui.state_badge(issue) }}<br>
+            {{ 'admin.issue.currentState'|trans }} : <strong>{{ ui.state_label(issue) }}</strong><br>
             <small class="text-muted">{{ issue.category.libelle }} — {{ [issue.address, issue.city]|filter(v => v|trim)|join(', ') }}</small>
         </div>
     </div>

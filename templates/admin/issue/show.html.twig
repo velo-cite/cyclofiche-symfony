@@ -16,9 +16,11 @@
                 <div class="col-md-8">
                     <h1 class="m-0 issue-title">
                         {{ 'admin.issue.title'|trans }} {{ issue.reference }}
-                        {{ ui.state_badge(issue, 'issue-state align-middle ml-1 issue-state-lg') }}
                     </h1>
-                    <p class="text-muted mb-0 mt-1">
+                    <p class="mb-0 mt-1">
+                        {{ 'admin.issue.state'|trans }} : <strong>{{ ui.state_label(issue, 'issue-state') }}</strong>
+                    </p>
+                    <p class="text-muted mb-0">
                         {{ issue.title ?: 'Sans titre' }}
                         · {{ issue.category.libelle|default('Sans catégorie') }}
                         · {{ 'admin.issue.createdAt'|trans }} {{ issue.createdAt|date('d/m/Y à H:i') }}
@@ -33,10 +35,6 @@
             </div>
         </div>
     </div>
-{% endblock %}
-
-{% block stylesheets %}
-    <style>h1 .badge.issue-state-lg { font-size: .5em; white-space: normal; text-align: left; }</style>
 {% endblock %}
 
 {% block body %}
@@ -134,7 +132,7 @@
                                 <tr>
                                     <td class="pl-3 text-nowrap"><a href="{{ path('app_admin_issue_show', {id: nearby.issue.id}) }}">{{ nearby.issue.reference }}</a></td>
                                     <td>{{ nearby.issue.title ?: nearby.issue.category.libelle }}</td>
-                                    <td>{{ ui.state_badge(nearby.issue) }}</td>
+                                    <td>{{ ui.state_label(nearby.issue) }}</td>
                                     <td class="text-nowrap text-right pr-3">{{ nearby.distance }} m</td>
                                 </tr>
                             {% else %}
@@ -168,7 +166,7 @@
                 </div>
             </div>
 
-            <div class="card card-outline card-warning">
+            <div class="card card-outline card-secondary">
                 <div class="card-header"><h2 class="card-title"><i class="fas fa-hourglass-half mr-1"></i> Délais</h2></div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -183,7 +181,7 @@
                                     <td class="text-right text-nowrap pr-3">{{ issue.responseDelay|duration }}</td>
                                 </tr>
                                 {% if issue.waitingFor %}
-                                    <tr class="table-warning">
+                                    <tr>
                                         <th class="pl-3">{{ ('admin.issue.delays.waiting.' ~ issue.waitingFor)|trans }}</th>
                                         <td class="text-right text-nowrap pr-3 font-weight-bold">{{ issue.waitingDelay|duration }}</td>
                                     </tr>

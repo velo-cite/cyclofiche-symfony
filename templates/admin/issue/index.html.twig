@@ -85,10 +85,10 @@
                                 <span class="font-weight-bold">{{ issue.title ?: issue.category.libelle }}</span>
                                 {% if issue.title %}<br><small class="text-muted">{{ issue.category.libelle }}</small>{% endif %}
                             </td>
-                            <td>{{ ui.state_badge(issue, 'text-wrap text-left') }}</td>
+                            <td>{{ ui.state_label(issue) }}</td>
                             <td class="text-center votes">{{ issue.voteCount }}</td>
                             <td class="text-nowrap">
-                                {% if issue.waitingFor %}<span class="text-warning font-weight-bold"><i class="far fa-clock mr-1"></i>{{ issue.waitingDelay|duration }}</span>{% endif %}
+                                {% if issue.waitingFor %}{{ issue.waitingDelay|duration }}{% endif %}
                             </td>
                             <td>
                                 {{ issue.city }}
