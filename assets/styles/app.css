@@ -61,9 +61,6 @@ select {
 .issue-popup-card {
     @apply w-64 text-gray-800 font-sans;
 }
-.issue-popup-photo {
-    @apply w-full h-32 object-cover;
-}
 .issue-popup-body {
     @apply p-3 space-y-1;
 }
@@ -93,4 +90,40 @@ select {
 }
 .issue-popup-link {
     @apply block mt-2 text-center bg-velocite hover:bg-sky-600 text-white font-semibold rounded-lg py-2 transition;
+}
+
+/* Carrousel de photos (popup et page d'une cyclofiche) */
+.carousel {
+    @apply relative bg-gray-100;
+}
+.carousel-track {
+    @apply flex overflow-x-auto snap-x snap-mandatory;
+    scrollbar-width: none;
+}
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+.carousel-slide {
+    @apply block w-full flex-none snap-center;
+}
+.carousel-img {
+    @apply w-full object-cover;
+}
+.carousel-btn {
+    @apply absolute top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 text-gray-800 text-xl leading-none shadow hover:bg-white;
+}
+.carousel-btn--prev {
+    @apply left-2;
+}
+.carousel-btn--next {
+    @apply right-2;
+}
+.carousel-dots {
+    @apply absolute bottom-2 inset-x-0 flex justify-center gap-1.5;
+}
+.carousel-dot {
+    @apply w-2 h-2 rounded-full bg-white/60 shadow;
+}
+.carousel-dot.is-active {
+    @apply bg-white w-4;
 }

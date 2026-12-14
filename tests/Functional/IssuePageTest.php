@@ -59,4 +59,36 @@ final class IssuePageTest extends AppWebTestCase
 
         self::assertSame('/cyclofiche/'.$issue->getReference(), $data['member'][0]['url']);
     }
+
+    public function testSeveralPhotosAreShownInACarousel(): void
+    {
+        $issue = $this->createIssue();
+        foreach (['a.png', 'b.png', 'c.png'] as $file) {
+            $this->em->persist(new Photo($issue, $file));
+        }
+        $this->em->flush();
+
+        $this->client->request('GET', '/cyclofiche/'.$issue->getReference());
+
+        self::assertSelectorCount(3, '.issue-photos [data-carousel] [data-carousel-slide]');
+        self::assertSelectorExists('.issue-photos [data-carousel-prev]');
+        self::assertSelectorExists('.issue-photos [data-carousel-next]');
+        self::assertSelectorCount(3, '.issue-photos [data-carousel-dot]');
+
+        $this->em->clear();
+        $data = $this->jsonRequest('GET', '/api/issues');
+        self::assertSame(['a.png', 'b.png', 'c.png'], array_map(fn ($p) => basename($p['url']), $data['member'][0]['photos']), 'photos dans l\'ordre d\'envoi');
+    }
+
+    public function testSinglePhotoHasNoCarouselNavigation(): void
+    {
+        $issue = $this->createIssue();
+        $this->em->persist(new Photo($issue, 'a.png'));
+        $this->em->flush();
+
+        $this->client->request('GET', '/cyclofiche/'.$issue->getReference());
+
+        self::assertSelectorCount(1, '.issue-photos [data-carousel-slide]');
+        self::assertSelectorNotExists('.issue-photos [data-carousel-next]');
+    }
 }

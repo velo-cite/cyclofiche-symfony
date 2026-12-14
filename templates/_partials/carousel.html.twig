@@ -1,0 +1,20 @@
+{# Carrousel de photos (même structure que assets/js/ui/carousel.js) : photos, alt, height #}
+{% set many = photos|length > 1 %}
+<div class="carousel" data-carousel>
+    <div class="carousel-track" data-carousel-track>
+        {% for photo in photos %}
+            <a class="carousel-slide" data-carousel-slide href="{{ photo.url }}" target="_blank" rel="noopener">
+                <img src="{{ photo.url }}" alt="{{ alt }} ({{ loop.index }}/{{ photos|length }})" class="carousel-img {{ height }}" loading="lazy">
+            </a>
+        {% endfor %}
+    </div>
+    {% if many %}
+        <button type="button" class="carousel-btn carousel-btn--prev" data-carousel-prev aria-label="Photo précédente">‹</button>
+        <button type="button" class="carousel-btn carousel-btn--next" data-carousel-next aria-label="Photo suivante">›</button>
+        <div class="carousel-dots">
+            {% for photo in photos %}
+                <button type="button" class="carousel-dot{{ loop.first ? ' is-active' }}" data-carousel-dot="{{ loop.index0 }}" aria-label="Photo {{ loop.index }}"></button>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>

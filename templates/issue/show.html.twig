@@ -64,13 +64,9 @@
 
     {% if issue.photos|length %}
         <section class="bg-white rounded-lg shadow p-5">
-            <h2 class="text-lg font-semibold mb-2">Photos</h2>
-            <div class="issue-photos grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {% for photo in issue.photos %}
-                    <a href="{{ photo.url }}" target="_blank" rel="noopener">
-                        <img src="{{ photo.url }}" alt="Photo {{ loop.index }} de la cyclofiche {{ issue.reference }}" class="w-full h-48 object-cover rounded">
-                    </a>
-                {% endfor %}
+            <h2 class="text-lg font-semibold mb-2">Photos{% if issue.photos|length > 1 %} <span class="text-sm font-normal text-gray-500">({{ issue.photos|length }})</span>{% endif %}</h2>
+            <div class="issue-photos">
+                {% include '_partials/carousel.html.twig' with {photos: issue.photos, alt: 'Photo de la cyclofiche ' ~ issue.reference, height: 'h-64 sm:h-96'} only %}
             </div>
         </section>
     {% endif %}

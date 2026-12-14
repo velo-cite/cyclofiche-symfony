@@ -4,6 +4,7 @@
 import './styles/app.css';
 import { ApiClient } from './js/api/ApiClient.js';
 import singletonFlashBag from './js/form/flashbag.js';
+import { initCarousels } from './js/ui/carousel.js';
 
 const api = new ApiClient();
 api.loadTokens();
@@ -21,6 +22,7 @@ function button(label, color, onClick) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    initCarousels();
     const section = document.querySelector('[data-issue-actions]');
     if (!section || !api.isLogged()) {
         return;

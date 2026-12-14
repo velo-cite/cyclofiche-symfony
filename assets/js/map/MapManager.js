@@ -1,4 +1,5 @@
 import maplibregl from '../../vendor/maplibre-gl/maplibre-gl.index.js';
+import { carouselHtml, initCarousels } from '../ui/carousel.js';
 // import Point from './point.js'
 
 /**
@@ -63,7 +64,6 @@ export class MapManager {
     }
 
     openIssuePopup(issue, lngLat) {
-        const photo = issue.photos?.[0];
         const category = issue.category?.libelle;
         const title = issue.title || category || 'Cyclofiche';
         const address = [issue.address, issue.city].map(v => (v ?? '').trim()).filter(Boolean).join(', ');
@@ -73,7 +73,7 @@ export class MapManager {
 
         const popupContent = `
             <article class="issue-popup-card">
-                ${photo ? `<img src="${escapeHtml(photo.url)}" alt="" class="issue-popup-photo">` : ''}
+                ${issue.photos?.length ? carouselHtml(issue.photos, { alt: `Photo de la cyclofiche ${issue.reference ?? ''}`, height: 'h-32', link: false }) : ''}
                 <div class="issue-popup-body">
                     <div class="issue-popup-meta">
                         <span class="issue-popup-ref">${escapeHtml(issue.reference ?? '')}</span>
@@ -93,6 +93,7 @@ export class MapManager {
             .setLngLat(lngLat)
             .setHTML(popupContent)
             .addTo(this.map);
+        initCarousels(this.popup.getElement());
     }
 
     /**

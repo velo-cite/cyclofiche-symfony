@@ -48,6 +48,7 @@ class Issue
      * @var Collection<int, Photo>
      */
     #[ORM\OneToMany(targetEntity: Photo::class, mappedBy: 'issue', orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     #[Groups(['issue:read'])]
     private Collection $photos;
 
