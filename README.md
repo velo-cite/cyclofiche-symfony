@@ -34,8 +34,8 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 ✅ lors de la validation : afficher les autres cyclofiches lors de la validation — fait : fiches dans un rayon de 300 m sur la fiche admin
 ✅ nommer automatiquement la cyclo (numéro : F ANNÉE MOIS 03) — fait : `F-2026-12-03`, numérotation remise à 01 chaque mois
 
-automatiser envoie sur slack
- + lien du message slack dans le canal
+✅ automatiser envoie sur slack
+ + lien du message slack dans le canal — fait : nouvelle fiche publiée dans le canal (`SLACK_BOT_TOKEN`, `SLACK_CHANNEL`), changements de statut en fil, lien vers le message dans l'admin
 
 pas de gestion des priorités
 

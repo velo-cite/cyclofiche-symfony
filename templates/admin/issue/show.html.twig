@@ -23,6 +23,12 @@
                 <th>{{ 'admin.issue.category'|trans }}</th>
                 <td>{{ issue.category.libelle }}</td>
             </tr>
+            {% if issue.slackUrl %}
+                <tr>
+                    <th>Slack</th>
+                    <td><a class="issue-slack" href="{{ issue.slackUrl }}" target="_blank" rel="noopener">{{ 'admin.issue.slackLink'|trans }}</a></td>
+                </tr>
+            {% endif %}
             <tr>
                 <th>{{ 'admin.issue.votes'|trans }}</th>
                 <td>{{ issue.voteCount }}</td>

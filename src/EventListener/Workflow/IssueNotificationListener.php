@@ -3,10 +3,12 @@
 namespace App\EventListener\Workflow;
 
 use App\Entity\Issue;
+use App\Message\PublishIssueOnSlack;
 use App\Notification\IssueNotifier;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Events;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Workflow\Event\CompletedEvent;
 
 /**
@@ -19,8 +21,10 @@ final class IssueNotificationListener
     /** @var list<array{Issue, string, ?string}> */
     private array $pending = [];
 
-    public function __construct(private readonly IssueNotifier $notifier)
-    {
+    public function __construct(
+        private readonly IssueNotifier $notifier,
+        private readonly MessageBusInterface $bus,
+    ) {
     }
 
     #[AsEventListener(event: 'workflow.cyclofiche.completed')]
@@ -39,6 +43,7 @@ final class IssueNotificationListener
 
         foreach ($pending as [$issue, $transition, $comment]) {
             $this->notifier->onStatusChanged($issue, $transition, $comment);
+            $this->bus->dispatch(new PublishIssueOnSlack($issue->getId(), $transition, $comment));
         }
     }
 }

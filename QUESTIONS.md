@@ -111,3 +111,13 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - « Traitement différencié » : pour l'instant ces fiches suivent le même workflow (modération, transmission…) mais
   n'apparaissent pas sur la carte de base ; la carte de chaleur n'expose que des points anonymes.
   ➜ Faut-il les clôturer automatiquement, ne pas les transmettre à la métropole, ou les exporter à part ?
+
+## Slack
+
+- Il faut créer une application Slack avec un **bot** (droit `chat:write`), l'inviter dans le canal, puis renseigner
+  `SLACK_BOT_TOKEN` et `SLACK_CHANNEL` (ex. `'#cyclofiches'`, entre guillemets à cause du `#`) dans `.env.local`.
+  Vide = désactivé. J'ai utilisé l'API Web plutôt qu'un webhook pour récupérer le lien du message.
+- Publié : chaque fiche qui arrive en modération ; puis chaque changement de statut en réponse dans le fil.
+  ➜ Quel canal ? Publier plutôt à la transmission à la métropole ? Les fiches « carte de chaleur » aussi ?
+- La publication passe par Messenger (asynchrone) : il faut un worker `messenger:consume async` en production
+  (déjà nécessaire pour les mails).

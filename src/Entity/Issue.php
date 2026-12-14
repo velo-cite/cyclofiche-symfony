@@ -60,6 +60,15 @@ class Issue
     #[Groups(['issue:read'])]
     private ?Moderator $moderator = null;
 
+    #[ORM\Column(length: 32, nullable: true)]
+    private ?string $slackChannel = null;
+
+    #[ORM\Column(length: 32, nullable: true)]
+    private ?string $slackTs = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $slackUrl = null;
+
     /**
      * Observations de terrain d'autres cyclistes (« le traitement a été effectué »).
      *
@@ -224,6 +233,31 @@ class Issue
     public function getFieldReportCount(): int
     {
         return $this->fieldReports->count();
+    }
+
+    public function getSlackUrl(): ?string
+    {
+        return $this->slackUrl;
+    }
+
+    public function getSlackChannel(): ?string
+    {
+        return $this->slackChannel;
+    }
+
+    public function getSlackTs(): ?string
+    {
+        return $this->slackTs;
+    }
+
+    /**
+     * Message publié dans le canal Slack de Vélo-Cité : les changements de statut y répondent en fil.
+     */
+    public function attachSlackMessage(string $channel, string $ts, string $url): void
+    {
+        $this->slackChannel = $channel;
+        $this->slackTs = $ts;
+        $this->slackUrl = $url;
     }
 
     public function getPhotoUploadToken(): ?string

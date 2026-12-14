@@ -22,6 +22,7 @@ admin:
     reference: 'Numéro'
     issueTitle: 'Titre'
     votes: 'Soutiens'
+    slackLink: 'Voir le message dans le canal Slack'
     category: 'Catégorie'
     control: 'Contrôler (titre, catégorie)'
     controlled: 'La cyclofiche a été mise à jour.'
