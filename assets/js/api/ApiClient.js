@@ -202,7 +202,11 @@ export class ApiClient {
                 body: JSON.stringify(data)
             });
         }
-        if (!res.ok) throw new Error('Erreur lors de l’envoi');
+        if (!res.ok) {
+            // message d'API Platform (ex : compte non vérifié) si disponible
+            const body = await res.json().catch(() => ({}));
+            throw new Error(body.detail || body.description || body['hydra:description'] || 'Erreur lors de l’envoi');
+        }
 
         return res.json();
     }
@@ -285,6 +289,10 @@ export class ApiClient {
 
     async updateMe(profile) {
         return this.jsonWithAuth('/me', 'PATCH', profile);
+    }
+
+    async resendVerificationEmail() {
+        return this.jsonWithAuth('/me/verification-email', 'POST', {});
     }
 
     async changePassword(currentPassword, newPassword) {

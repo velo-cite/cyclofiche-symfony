@@ -32,6 +32,25 @@ class MenuAddIssue {
         this.progressBar.setAttribute("aria-hidden", "true");
         this.container.appendChild(this.progressBar);
 
+        // Compte non vérifié : pas de signalement tant que l'email n'est pas confirmé
+        this.unverifiedPanel = document.createElement("div");
+        this.unverifiedPanel.className = "hidden space-y-4";
+        this.unverifiedPanel.dataset.unverified = "";
+        this.unverifiedPanel.innerHTML = `
+            <p class="text-lg font-semibold">📧 Confirmez votre adresse email</p>
+            <p>Pour envoyer une cyclofiche avec votre compte, cliquez d'abord sur le lien de confirmation reçu par email à l'inscription.</p>
+            <button type="button" data-resend class="w-full bg-white text-redimportant font-semibold py-2 rounded-lg hover:bg-gray-100">Renvoyer l'email de confirmation</button>
+        `;
+        this.unverifiedPanel.querySelector("[data-resend]").addEventListener("click", async () => {
+            try {
+                const res = await this.api.resendVerificationEmail();
+                this.flashbag.success(res.message);
+            } catch (e) {
+                this.flashbag.error(e.message);
+            }
+        });
+        this.container.appendChild(this.unverifiedPanel);
+
         this.form = document.createElement('form');
         this.form.id = "reportForm";
         this.form.className = "space-y-6"
@@ -41,7 +60,11 @@ class MenuAddIssue {
         this.stepsContainer.classList.add("steps-container");
 
         const steps = [
-            new StepLogin(api, () => this.stepper.nextStep()),
+            new StepLogin(api, async () => {
+                if (await this.checkVerified()) {
+                    this.stepper.nextStep();
+                }
+            }),
             new StepAddress(),
             new StepIssueType(api, (hint) => this.stepPhoto.setHint(hint)),
             new StepDescription(),
@@ -144,7 +167,7 @@ class MenuAddIssue {
             window.dispatchEvent(new CustomEvent("issueAdded", {detail: res}));
             this.flashbag.success('Merci pour votre contribution !');
         } catch (e) {
-            console.error(e);
+            this.flashbag.error(e.message);
         }
     }
 
@@ -163,8 +186,38 @@ class MenuAddIssue {
     show() {
         // Chaque ouverture repart du début (l'étape de connexion dépend de l'état de connexion)
         this.stepper.reset();
+        this.toggleUnverified(false);
         this.container.classList.remove("hidden");
         this.container.scrollTop = 0;
+        this.checkVerified();
+    }
+
+    /**
+     * Connecté avec un compte dont l'email n'est pas confirmé : on bloque le signalement.
+     * @returns {Promise<boolean>} true si le signalement est possible
+     */
+    async checkVerified() {
+        if (!this.api.isLogged()) {
+            return true;
+        }
+        try {
+            const me = await this.api.fetchMe();
+            this.toggleUnverified(me.verified === false);
+            return me.verified !== false;
+        } catch (e) {
+            return true; // en cas d'erreur réseau, l'API refusera de toute façon l'envoi
+        }
+    }
+
+    toggleUnverified(blocked) {
+        this.unverifiedPanel.classList.toggle("hidden", !blocked);
+        [this.form, this.divNavigation, this.progressBar].forEach(el => el.classList.toggle("hidden", blocked));
+        if (blocked) {
+            this.header.setSubtitle("");
+            this.header.toggleBack(false);
+        } else {
+            this.renderProgress(this.stepper.progress());
+        }
     }
 
     hide() {

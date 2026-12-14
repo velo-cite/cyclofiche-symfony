@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Model\User\PasswordChanged;
 use App\Model\User\ProfileUpdated;
+use App\Security\EmailVerifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -55,6 +56,21 @@ final class ProfileController extends AbstractController
         return $this->json($this->profile($user));
     }
 
+    /**
+     * Nouvel envoi de l'email de confirmation (lien perdu ou expiré).
+     */
+    #[Route('/api/me/verification-email', name: 'api_me_verification_email', methods: ['POST'])]
+    public function resendVerificationEmail(#[CurrentUser] User $user, EmailVerifier $emailVerifier): JsonResponse
+    {
+        if ($user->isVerified()) {
+            return $this->json(['error' => 'Votre adresse email est déjà confirmée.'], 409);
+        }
+
+        $emailVerifier->sendAccountConfirmation($user);
+
+        return $this->json(['message' => 'Un nouvel email de confirmation vous a été envoyé.']);
+    }
+
     #[Route('/api/me/password', name: 'api_me_password', methods: ['POST'])]
     public function changePassword(Request $request, #[CurrentUser] User $user, UserPasswordHasherInterface $hasher): JsonResponse
     {
@@ -82,6 +98,7 @@ final class ProfileController extends AbstractController
             'firstname' => $user->getFirstname(),
             'lastname' => $user->getLastname(),
             'phone' => $user->getPhone(),
+            'verified' => $user->isVerified(),
         ];
     }
 

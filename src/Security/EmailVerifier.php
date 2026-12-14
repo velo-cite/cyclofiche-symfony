@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
@@ -19,6 +20,20 @@ class EmailVerifier
         private EntityManagerInterface $entityManager,
         private UrlGeneratorInterface $urlGenerator,
     ) {
+    }
+
+    /**
+     * Email de confirmation d'adresse (inscription, ou nouvel envoi depuis « Mon compte »).
+     */
+    public function sendAccountConfirmation(User $user): void
+    {
+        $this->sendEmailConfirmation('app-verify-email', $user,
+            (new TemplatedEmail())
+                ->from(new Address('no-reply@velo-cite.org', 'No Reply Velo-Cité'))
+                ->to((string) $user->getEmail())
+                ->subject('Please Confirm your Email')
+                ->htmlTemplate('registration/confirmation_email.html.twig')
+        );
     }
 
     public function sendEmailConfirmation(string $verifyEmailRouteName, User $user, TemplatedEmail $email): void

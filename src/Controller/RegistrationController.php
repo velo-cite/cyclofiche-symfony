@@ -11,13 +11,11 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -59,13 +57,7 @@ class RegistrationController extends AbstractController
         }
 
         // generate a signed url and email it to the user
-        $this->emailVerifier->sendEmailConfirmation('app-verify-email', $user,
-            (new TemplatedEmail())
-                ->from(new Address('no-reply@velo-cite.org', 'No Reply Velo-Cité'))
-                ->to((string) $user->getEmail())
-                ->subject('Please Confirm your Email')
-                ->htmlTemplate('registration/confirmation_email.html.twig')
-        );
+        $this->emailVerifier->sendAccountConfirmation($user);
 
         return $this->json(['message' => $this->translator->trans('front.user.confirmationEmailSend')], 201);
     }

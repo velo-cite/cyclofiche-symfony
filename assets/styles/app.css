@@ -163,6 +163,9 @@ select {
 .step-progress {
     @apply flex gap-1 mb-4;
 }
+.step-progress.hidden {
+    display: none;
+}
 .step-progress-segment {
     @apply h-1.5 flex-1 rounded-full bg-white/30;
 }

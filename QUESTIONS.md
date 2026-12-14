@@ -199,3 +199,13 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Supprimé : `admin/moderator/show.html.twig` (aucune route ne l'utilisait).
 - Corrigé : la page « nouvelle catégorie » renvoyait vers la liste des organisations.
 
+
+## Comptes non vérifiés
+
+- Un compte dont l'email n'est pas confirmé peut se connecter mais **ne peut pas envoyer de cyclofiche** (refus 403
+  de l'API ; dans l'appli, « Signaler un problème » affiche « Confirmez votre adresse email » avec un bouton
+  « Renvoyer l'email de confirmation », `POST /api/me/verification-email`).
+- Le signalement **sans compte** (nom, prénom, email saisis) reste possible pour tout le monde, y compris avec
+  l'email d'un compte non vérifié. ➜ Faut-il aussi le bloquer, ou exiger une confirmation d'email pour les
+  signalements sans compte ?
+- Le compte de dev paul@velo-cite.org n'est pas vérifié : il ne peut donc plus signaler.

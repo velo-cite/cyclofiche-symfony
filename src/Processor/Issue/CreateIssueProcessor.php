@@ -32,6 +32,10 @@ final class CreateIssueProcessor implements ProcessorInterface
     {
         $user = $this->security->getUser();
 
+        if ($user instanceof User && !$user->isVerified()) {
+            throw new AccessDeniedHttpException('Confirmez votre adresse email (lien reçu à l\'inscription) avant d\'envoyer une cyclofiche.');
+        }
+
         if ($user instanceof User && $data instanceof IssueCreated) {
             $data->setCreatedBy($user);
         }
