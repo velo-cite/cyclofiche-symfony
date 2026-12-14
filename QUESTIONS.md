@@ -121,3 +121,12 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   ➜ Quel canal ? Publier plutôt à la transmission à la métropole ? Les fiches « carte de chaleur » aussi ?
 - La publication passe par Messenger (asynchrone) : il faut un worker `messenger:consume async` en production
   (déjà nécessaire pour les mails).
+
+## PWA et notifications
+
+- Les notifications de mise à jour sont vérifiées **quand l'application est ouverte** (au lancement, au retour sur
+  l'onglet et toutes les 5 min) puis affichées en notification système si autorisée, sinon dans l'application.
+  Le mail reste envoyé à chaque changement de statut.
+  ➜ Faut-il de vraies notifications push (application fermée) ? Il faudrait du Web Push (clés VAPID, abonnements
+  enregistrés en base, librairie `minishlink/web-push`) — je ne l'ai pas ajouté sans votre accord.
+- Icônes générées à partir du pictogramme du logo (`public/icons/`). ➜ Fournir des icônes officielles ?

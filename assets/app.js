@@ -12,6 +12,7 @@ import { MapManager } from './js/map/MapManager.js';
 import { ApiClient } from './js/api/ApiClient.js';
 import { AppController } from './js/AppController.js';
 import singletonFlashBag from "./js/form/flashbag.js";
+import { UpdateNotifier, registerServiceWorker } from "./js/pwa/UpdateNotifier.js";
 
 const api = new ApiClient();
 api.loadTokens(); // Pour réinitialiser après rechargement
@@ -42,6 +43,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     displayServerFlashes();
+
+    registerServiceWorker();
+    new UpdateNotifier(api).start();
 
     const page = document.body.dataset.page;
 

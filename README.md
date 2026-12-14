@@ -21,7 +21,7 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 - ✅ un envoi automatique de mail aux personnes qui doivent intervenir (l'un des 3 rôles en fonction de ce qui vient d'être réalisé) — fait : `IssueNotifier`
 - ✅ des catégories que l'on peut ajouter / supprimer — fait : une catégorie utilisée par des fiches est archivée (plus proposée) au lieu d'être supprimée
 
-- pwa (site qui s'installe comme une application) + notification de maj de l'observation.
+- ✅ pwa (site qui s'installe comme une application) + notification de maj de l'observation. — fait : manifeste, icônes, service worker (accueil hors ligne), notification quand le statut d'une de ses fiches change (« 🔔 Me prévenir » dans « Mes cyclofiches »)
 
 ✅ automatiser envoie de mail à la métropole — fait : à la transmission, tous les membres des organisations
 ✅ automatiser envoie aux antennes locales

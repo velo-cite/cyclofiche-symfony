@@ -1,0 +1,40 @@
+{% autoescape false %}
+// Service worker de Cyclofiche : page d'accueil disponible hors ligne et notifications de suivi.
+const CACHE = 'cyclofiche-v1';
+const SHELL = ['/', '/icons/icon-192.png'];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+            .then(() => self.clients.claim())
+    );
+});
+
+// Navigation : réseau d'abord, page d'accueil en cache si hors ligne. L'API n'est jamais mise en cache.
+self.addEventListener('fetch', (event) => {
+    if (event.request.mode !== 'navigate') {
+        return;
+    }
+    event.respondWith(
+        fetch(event.request).catch(() => caches.match('/'))
+    );
+});
+
+// Clic sur une notification de mise à jour : ouvre (ou ramène au premier plan) l'application
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const url = event.notification.data?.url || '/';
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+            const existing = windows.find((client) => new URL(client.url).pathname === '/');
+            return existing ? existing.focus() : self.clients.openWindow(url);
+        })
+    );
+});
+{% endautoescape %}

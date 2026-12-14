@@ -1,6 +1,7 @@
 import singletonFlashBag from "../form/flashbag.js";
 import LoaderManager from "../LoaderManager.js";
 import { escapeHtml } from "../map/MapManager.js";
+import { UpdateNotifier } from "../pwa/UpdateNotifier.js";
 
 export const FINAL_STATES = ['refused', 'intervention_refused', 'resolved'];
 
@@ -20,6 +21,7 @@ class StepMyIssues {
         this.element.classList.add("step");
         this.element.innerHTML = `
             <h2 class="text-xl font-semibold mb-4">Mes cyclofiches</h2>
+            <button type="button" id="myIssuesNotify" class="btn mb-3 hidden">🔔 Me prévenir des mises à jour</button>
             <div id="myIssuesList" class="space-y-3 max-h-96 overflow-y-auto"></div>
             <button type="button" id="myIssuesBack" class="underline mt-4">Retour</button>
         `;
@@ -28,6 +30,17 @@ class StepMyIssues {
             const id = event.target.dataset?.resolve;
             if (id) {
                 this.resolve(id);
+            }
+        });
+        this.notifyBtn = this.element.querySelector("#myIssuesNotify");
+        this.notifyBtn.classList.toggle("hidden", !UpdateNotifier.canNotify() || UpdateNotifier.isEnabled());
+        this.notifyBtn.addEventListener("click", async () => {
+            try {
+                await UpdateNotifier.enable();
+                this.flashbag.success("Vous serez prévenu·e des changements de statut de vos cyclofiches.");
+                this.notifyBtn.classList.add("hidden");
+            } catch (err) {
+                this.flashbag.error(err.message);
             }
         });
         this.element.querySelector("#myIssuesBack").addEventListener("click", () => {
