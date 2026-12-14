@@ -62,6 +62,25 @@
         </tbody>
     </table>
 
+    <table class="table issue-delays">
+        <tbody>
+            <tr>
+                <th>{{ 'admin.issue.delays.moderation'|trans }}</th>
+                <td>{{ issue.moderationDelay|duration }}</td>
+            </tr>
+            <tr>
+                <th>{{ 'admin.issue.delays.response'|trans }}</th>
+                <td>{{ issue.responseDelay|duration }}</td>
+            </tr>
+            {% if issue.waitingFor %}
+                <tr class="table-warning">
+                    <th>{{ ('admin.issue.delays.waiting.' ~ issue.waitingFor)|trans }}</th>
+                    <td>{{ issue.waitingDelay|duration }}</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
     <div class="mb-3">
         {% if is_granted('ROLE_MODERATOR') %}
             <a class="btn btn-secondary" href="{{ path('app_admin_issue_edit', {id: issue.id}) }}">{{ 'admin.issue.control'|trans }}</a>

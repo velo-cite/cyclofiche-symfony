@@ -43,6 +43,7 @@
                 <th>{{ 'admin.issue.createdAt'|trans }}</th>
                 <th>{{ 'admin.issue.category'|trans }}</th>
                 <th>{{ 'admin.issue.state'|trans }}</th>
+                <th>{{ 'admin.issue.delays.waitingColumn'|trans }}</th>
                 <th>City</th>
                 <th>Address</th>
                 <th>User</th>
@@ -56,6 +57,7 @@
                 <td>{{ issue.createdAt|date('d/m/Y') }}</td>
                 <td>{{ issue.category.libelle }}</td>
                 <td>{{ issue.stateLabel }}</td>
+                <td>{{ issue.waitingFor ? issue.waitingDelay|duration : '' }}</td>
                 <td>{{ issue.city }}</td>
                 <td>{{ issue.address }}</td>
                 <td>
@@ -71,7 +73,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="8">no records found</td>
+                <td colspan="9">no records found</td>
             </tr>
         {% endfor %}
         </tbody>

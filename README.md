@@ -43,7 +43,7 @@ Bo :
 ✅ filtre par commune et tri par date ou type — fait (+ filtres par type et statut)
 ✅ export csv (avec filtre) — fait : bouton « Export CSV » de la liste, filtres appliqués
 
-Affichage du délai de traitement / temps de (non) réponse ?
+✅ Affichage du délai de traitement / temps de (non) réponse ? — fait : délais sur la fiche et la liste admin, tableau de bord, « Mes cyclofiches »
 
 Utilisateur : possibilité de marquer l'observation comme résolue  
 Pour les autres utilisateurs : signaler le traitement effectué (observation de terrain)

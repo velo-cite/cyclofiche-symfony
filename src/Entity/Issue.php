@@ -214,12 +214,80 @@ class Issue
         return $this->statusChanges;
     }
 
-    public function recordStatusChange(string $fromState, string $toState, ?string $comment = null, ?string $authorName = null): IssueStatusChange
+    public function recordStatusChange(string $fromState, string $toState, ?string $comment = null, ?string $authorName = null, ?\DateTimeImmutable $changedAt = null): IssueStatusChange
     {
-        $change = new IssueStatusChange($this, $fromState, $toState, $comment, $authorName);
+        $change = new IssueStatusChange($this, $fromState, $toState, $comment, $authorName, $changedAt);
         $this->statusChanges->add($change);
 
         return $change;
+    }
+
+    /**
+     * Délai de modération par Vélo-Cité (en secondes), null tant que la fiche n'est pas modérée.
+     */
+    #[Groups(['issue:read'])]
+    public function getModerationDelay(): ?int
+    {
+        $moderatedAt = $this->firstChangeTo([IssueStatut::TRANSMITTED, IssueStatut::REFUSED])?->getChangedAt();
+
+        return $moderatedAt ? $moderatedAt->getTimestamp() - $this->createdAt->getTimestamp() : null;
+    }
+
+    /**
+     * Délai de première réponse du service compétent après transmission (en secondes).
+     */
+    #[Groups(['issue:read'])]
+    public function getResponseDelay(): ?int
+    {
+        $transmittedAt = $this->firstChangeTo([IssueStatut::TRANSMITTED])?->getChangedAt();
+        $answeredAt = $this->firstChangeTo(IssueStatut::responses())?->getChangedAt();
+
+        return $transmittedAt && $answeredAt ? $answeredAt->getTimestamp() - $transmittedAt->getTimestamp() : null;
+    }
+
+    /**
+     * Ce que la fiche attend : 'moderation' (Vélo-Cité), 'response' (service compétent) ou null.
+     */
+    #[Groups(['issue:read'])]
+    public function getWaitingFor(): ?string
+    {
+        return match ($this->state) {
+            IssueStatut::PENDING->value => 'moderation',
+            IssueStatut::TRANSMITTED->value => 'response',
+            default => null,
+        };
+    }
+
+    /**
+     * Temps écoulé sans réponse (en secondes) : depuis la création si la fiche attend la modération,
+     * depuis la transmission si elle attend la réponse du service compétent.
+     */
+    #[Groups(['issue:read'])]
+    public function getWaitingDelay(?\DateTimeImmutable $now = null): ?int
+    {
+        $now ??= new \DateTimeImmutable();
+
+        return match ($this->getWaitingFor()) {
+            'moderation' => $now->getTimestamp() - $this->createdAt->getTimestamp(),
+            'response' => $now->getTimestamp() - ($this->firstChangeTo([IssueStatut::TRANSMITTED])?->getChangedAt() ?? $this->createdAt)->getTimestamp(),
+            default => null,
+        };
+    }
+
+    /**
+     * @param list<IssueStatut> $states
+     */
+    private function firstChangeTo(array $states): ?IssueStatusChange
+    {
+        $values = array_map(fn (IssueStatut $state) => $state->value, $states);
+        $first = null;
+        foreach ($this->statusChanges as $change) {
+            if (in_array($change->getToState(), $values, true) && (null === $first || $change->getChangedAt() < $first->getChangedAt())) {
+                $first = $change;
+            }
+        }
+
+        return $first;
     }
 
     public function assignModerator(Moderator $moderator): void

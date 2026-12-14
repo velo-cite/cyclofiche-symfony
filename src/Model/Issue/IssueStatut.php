@@ -31,6 +31,16 @@ enum IssueStatut: string
         };
     }
 
+    /**
+     * Statuts qui constituent une réponse du service compétent.
+     *
+     * @return list<self>
+     */
+    public static function responses(): array
+    {
+        return [self::UNDER_STUDY, self::SCHEDULED, self::PLANNED_MEDIUM_TERM, self::PLANNED_LONG_TERM, self::INTERVENTION_REFUSED, self::RESOLVED];
+    }
+
     public function isFinal(): bool
     {
         return in_array($this, [self::REFUSED, self::INTERVENTION_REFUSED, self::RESOLVED], true);

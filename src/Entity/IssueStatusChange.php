@@ -38,8 +38,9 @@ class IssueStatusChange
         private ?string $comment = null,
         #[ORM\Column(length: 255, nullable: true)]
         private ?string $authorName = null,
+        ?\DateTimeImmutable $changedAt = null,
     ) {
-        $this->changedAt = new \DateTimeImmutable();
+        $this->changedAt = $changedAt ?? new \DateTimeImmutable();
     }
 
     public function getId(): ?int

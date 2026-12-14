@@ -66,3 +66,11 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   ou refusées, et peuvent les exporter avec les coordonnées des cyclistes.
   ➜ Faut-il limiter la métropole aux fiches transmises (et masquer les données personnelles) ?
 - L'export CSV utilise le séparateur « ; » (Excel en français) et contient email et téléphone. OK ?
+
+## Délais
+
+- Délai de modération = création → transmission ou refus. Délai de réponse = transmission → premier statut posé
+  ensuite (à l'étude, programmée, résolu...). Une fiche transmise sans réponse depuis plus de **30 jours** est
+  signalée en retard sur le tableau de bord. ➜ Seuil à ajuster ? Faut-il relancer automatiquement par mail ?
+- Les délais sont calculés en jours calendaires (week-ends compris).
+- Le tableau de bord de démonstration AdminLTE a été remplacé par ces indicateurs.

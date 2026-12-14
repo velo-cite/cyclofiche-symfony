@@ -61,6 +61,7 @@ class StepMyIssues {
                     <summary class="cursor-pointer">
                         <strong>${escapeHtml(issue.reference)}</strong> — ${escapeHtml(issue.category?.libelle ?? '')}<br>
                         <span class="text-sm">${escapeHtml(issue.stateLabel)}</span>
+                        ${this.waitingText(issue)}
                     </summary>
                     <p class="text-sm mt-2">${escapeHtml(issue.address ?? '')}, ${escapeHtml(issue.city ?? '')}</p>
                     <p class="text-sm mt-1">${escapeHtml(issue.description ?? '')}</p>
@@ -68,6 +69,15 @@ class StepMyIssues {
                 </details>
             `;
         }).join('');
+    }
+
+    waitingText(issue) {
+        if (!issue.waitingFor || issue.waitingDelay == null) {
+            return '';
+        }
+        const days = Math.floor(issue.waitingDelay / 86400);
+        const who = issue.waitingFor === 'moderation' ? 'En attente de relecture par Vélo-Cité' : 'Sans réponse du service compétent';
+        return `<br><span class="text-xs">${who} depuis ${days < 1 ? "moins d'un jour" : days + ' jour' + (days > 1 ? 's' : '')}</span>`;
     }
 
     getDOM() {

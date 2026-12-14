@@ -11,6 +11,12 @@ admin:
     consult: 'Consulter'
     validate: 'Valider'
     cancel: 'Annuler'
+  dashboard:
+    pending: 'Cyclofiches à modérer'
+    waitingResponse: 'Transmises sans réponse'
+    lateResponse: '%count% depuis plus de %days% jours'
+    averageModerationDelay: 'Délai moyen de modération'
+    averageResponseDelay: 'Délai moyen de réponse du service compétent'
   issue:
     title: 'Cyclofiche'
     reference: 'Numéro'
@@ -20,6 +26,13 @@ admin:
     controlled: 'La cyclofiche a été mise à jour.'
     nearby: 'Autres cyclofiches à proximité (300 m)'
     noNearby: 'Aucune autre cyclofiche à proximité.'
+    delays:
+      moderation: 'Délai de modération'
+      response: 'Délai de réponse du service compétent'
+      waitingColumn: 'En attente depuis'
+      waiting:
+        moderation: 'En attente de modération depuis'
+        response: 'Sans réponse du service compétent depuis'
     filter:
       allCities: 'Toutes les communes'
       allCategories: 'Tous les types'
