@@ -70,6 +70,12 @@ class Issue
     private Collection $fieldReports;
 
     /**
+     * @var Collection<int, IssueVote>
+     */
+    #[ORM\OneToMany(targetEntity: IssueVote::class, mappedBy: 'issue', orphanRemoval: true)]
+    private Collection $votes;
+
+    /**
      * @var Collection<int, IssueStatusChange>
      */
     #[ORM\OneToMany(targetEntity: IssueStatusChange::class, mappedBy: 'issue', cascade: ['persist'], orphanRemoval: true)]
@@ -150,6 +156,7 @@ class Issue
         $this->photos = new ArrayCollection();
         $this->statusChanges = new ArrayCollection();
         $this->fieldReports = new ArrayCollection();
+        $this->votes = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
         $this->emailCrypted = md5($this->email);
     }
@@ -197,6 +204,20 @@ class Issue
     public function getFieldReports(): Collection
     {
         return $this->fieldReports;
+    }
+
+    /**
+     * @return Collection<int, IssueVote>
+     */
+    public function getVotes(): Collection
+    {
+        return $this->votes;
+    }
+
+    #[Groups(['issue:read'])]
+    public function getVoteCount(): int
+    {
+        return $this->votes->count();
     }
 
     #[Groups(['issue:read'])]

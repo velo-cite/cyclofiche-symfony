@@ -27,6 +27,7 @@
         <select name="sort" class="form-control mr-2">
             <option value="date" {{ filter.sort == 'date' ? 'selected' }}>{{ 'admin.issue.filter.sortDate'|trans }}</option>
             <option value="category" {{ filter.sort == 'category' ? 'selected' }}>{{ 'admin.issue.filter.sortCategory'|trans }}</option>
+            <option value="votes" {{ filter.sort == 'votes' ? 'selected' }}>{{ 'admin.issue.filter.sortVotes'|trans }}</option>
         </select>
         <select name="direction" class="form-control mr-2">
             <option value="desc" {{ filter.direction == 'desc' ? 'selected' }}>{{ 'admin.issue.filter.newestFirst'|trans }}</option>
@@ -43,6 +44,7 @@
                 <th>{{ 'admin.issue.createdAt'|trans }}</th>
                 <th>{{ 'admin.issue.category'|trans }}</th>
                 <th>{{ 'admin.issue.state'|trans }}</th>
+                <th>{{ 'admin.issue.votes'|trans }}</th>
                 <th>{{ 'admin.issue.delays.waitingColumn'|trans }}</th>
                 <th>City</th>
                 <th>Address</th>
@@ -57,6 +59,7 @@
                 <td>{{ issue.createdAt|date('d/m/Y') }}</td>
                 <td>{{ issue.category.libelle }}</td>
                 <td>{{ issue.stateLabel }}</td>
+                <td class="votes">{{ issue.voteCount }}</td>
                 <td>{{ issue.waitingFor ? issue.waitingDelay|duration : '' }}</td>
                 <td>{{ issue.city }}</td>
                 <td>{{ issue.address }}</td>
@@ -73,7 +76,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="9">no records found</td>
+                <td colspan="10">no records found</td>
             </tr>
         {% endfor %}
         </tbody>

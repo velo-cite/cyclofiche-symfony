@@ -78,6 +78,7 @@ security:
          - { path: ^/profile, roles: ROLE_USER }
          - { path: ^/api/(login|token/refresh), roles: PUBLIC_ACCESS }
          - { path: ^/api/issues/\d+/(resolve|field-reports|votes), roles: ROLE_USER }
+         - { path: ^/api/me/, roles: ROLE_USER }
          - { path: ^/, roles: PUBLIC_ACCESS  }
 
 when@test:

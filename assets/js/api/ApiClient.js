@@ -232,6 +232,23 @@ export class ApiClient {
         return body;
     }
 
+    async voteIssue(issueId) {
+        return this.postWithAuth(`/issues/${issueId}/votes`);
+    }
+
+    async unvoteIssue(issueId) {
+        const res = await this.fetchWithAuth(`${this.baseUrl}/issues/${issueId}/votes`, 'DELETE');
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Une erreur est survenue');
+        return body;
+    }
+
+    async fetchMyVotes() {
+        const res = await this.fetchWithAuth(`${this.baseUrl}/me/votes`);
+        if (!res.ok) throw new Error('Impossible de charger vos soutiens');
+        return (await res.json()).issueIds;
+    }
+
     async resolveIssue(issueId, comment = '') {
         return this.postWithAuth(`/issues/${issueId}/resolve`, { comment });
     }

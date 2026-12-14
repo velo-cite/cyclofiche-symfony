@@ -11,6 +11,7 @@ final class IssueFilter
 {
     public const SORT_DATE = 'date';
     public const SORT_CATEGORY = 'category';
+    public const SORT_VOTES = 'votes';
 
     public function __construct(
         public readonly ?string $city = null,
@@ -29,7 +30,7 @@ final class IssueFilter
             $query->getString('city') ?: null,
             $query->getInt('category') ?: null,
             $query->getString('state') ?: null,
-            self::SORT_CATEGORY === $query->getString('sort') ? self::SORT_CATEGORY : self::SORT_DATE,
+            in_array($query->getString('sort'), [self::SORT_CATEGORY, self::SORT_VOTES], true) ? $query->getString('sort') : self::SORT_DATE,
             'asc' === $query->getString('direction') ? 'asc' : 'desc',
         );
     }

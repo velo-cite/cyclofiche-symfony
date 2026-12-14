@@ -40,6 +40,10 @@ class IssueRepository extends ServiceEntityRepository
         $direction = 'asc' === $filter->direction ? 'ASC' : 'DESC';
         if (IssueFilter::SORT_CATEGORY === $filter->sort) {
             $qb->orderBy('c.libelle', 'ASC')->addOrderBy('i.createdAt', $direction);
+        } elseif (IssueFilter::SORT_VOTES === $filter->sort) {
+            $qb->addSelect('(SELECT COUNT(v.id) FROM App\Entity\IssueVote v WHERE v.issue = i) AS HIDDEN voteCount')
+                ->orderBy('voteCount', 'DESC')
+                ->addOrderBy('i.createdAt', $direction);
         } else {
             $qb->orderBy('i.createdAt', $direction);
         }

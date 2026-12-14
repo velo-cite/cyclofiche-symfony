@@ -90,3 +90,9 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
 - Les observations de terrain des autres cyclistes **ne changent pas** le statut : les modérateurs sont prévenus
   par mail et décident. Il faut être connecté, une observation par cycliste et par fiche.
   ➜ Faut-il passer automatiquement en « résolu » au-delà de N observations ?
+
+## Soutiens (upvotes)
+
+- Il faut être connecté pour soutenir une fiche ; on ne peut pas soutenir la sienne ; un soutien peut être retiré.
+- Le nombre de soutiens est public (carte, API) et sert de tri dans l'admin. Il ne modifie pas la priorité
+  (le README précise « pas de gestion des priorités »). ➜ OK ? Faut-il aussi soutenir les fiches clôturées ?

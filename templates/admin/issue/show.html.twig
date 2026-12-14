@@ -24,6 +24,10 @@
                 <td>{{ issue.category.libelle }}</td>
             </tr>
             <tr>
+                <th>{{ 'admin.issue.votes'|trans }}</th>
+                <td>{{ issue.voteCount }}</td>
+            </tr>
+            <tr>
                 <th>{{ 'admin.issue.createdAt'|trans }}</th>
                 <td>{{ issue.createdAt|date('d/m/Y H:i') }}</td>
             </tr>

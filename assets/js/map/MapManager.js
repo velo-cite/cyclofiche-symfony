@@ -21,6 +21,9 @@ export class MapManager {
         });
         this.api = api;
         this.newMarker = null;
+        this.myVotes = new Set();
+        this.myVotesLoaded = false;
+        this.voteCounts = new Map();
         this.issuesData = [];
         this.displayMarkersOfOther = true;
 
@@ -54,9 +57,14 @@ export class MapManager {
         });
 
         // Popup au clic sur un point
-        this.map.on('click', 'issues-layer', (e) => {
+        this.map.on('click', 'issues-layer', async (e) => {
             const feature = e.features[0];
+            if (this.api.isLogged() && !this.myVotesLoaded) {
+                await this.loadMyVotes();
+            }
             const issue = JSON.parse(feature.properties.issue);
+            const voteCount = this.voteCounts.get(issue.id) ?? issue.voteCount ?? 0;
+            const voted = this.myVotes.has(issue.id);
 
             const popupContent = `
             <div style="max-width: 300px;">
@@ -68,6 +76,10 @@ export class MapManager {
                 ${issue.photos?.length ? `<div><strong>Photos:</strong><br>
                     ${issue.photos.map(p => `<img src="${escapeHtml(p.url)}" alt="photo issue" style="max-width:100%;margin-top:5px;">`).join('')}
                 </div>` : ''}
+                <p><strong>Soutiens :</strong> <span data-vote-count>${voteCount}</span></p>
+                ${this.api.isLogged()
+                    ? `<button type="button" data-vote="${issue.id}" class="btn mt-2 bg-blue-600 text-white">${voted ? 'Retirer mon soutien' : 'Je soutiens'}</button>`
+                    : ''}
                 ${this.api.isLogged() && !['refused', 'intervention_refused', 'resolved'].includes(issue.state)
                     ? `<button type="button" data-field-report="${issue.id}" class="btn mt-2 bg-green-600 text-white">Le traitement a été fait</button>`
                     : ''}
@@ -79,6 +91,10 @@ export class MapManager {
                 .setHTML(popupContent)
                 .addTo(this.map);
 
+            popup.getElement().querySelector('[data-vote]')?.addEventListener('click', (event) => {
+                this.toggleVote(issue.id, event.target, popup.getElement().querySelector('[data-vote-count]'));
+            });
+
             popup.getElement().querySelector('[data-field-report]')?.addEventListener('click', (event) => {
                 this.reportFieldTreatment(issue.id, event.target);
             });
@@ -87,6 +103,36 @@ export class MapManager {
         // Changement du curseur
         this.map.on('mouseenter', 'issues-layer', () => this.map.getCanvas().style.cursor = 'pointer');
         this.map.on('mouseleave', 'issues-layer', () => this.map.getCanvas().style.cursor = '');
+    }
+
+    /**
+     * Charge les cyclofiches soutenues par le cycliste connecté.
+     */
+    async loadMyVotes() {
+        this.myVotes = new Set();
+        if (!this.api.isLogged()) {
+            return;
+        }
+        try {
+            this.myVotes = new Set(await this.api.fetchMyVotes());
+            this.myVotesLoaded = true;
+        } catch (e) {
+            // sans conséquence : les boutons afficheront « Je soutiens »
+        }
+    }
+
+    async toggleVote(issueId, button, counter) {
+        const flashbag = singletonFlashBag.getInstance();
+        const voted = this.myVotes.has(issueId);
+        try {
+            const { voteCount } = voted ? await this.api.unvoteIssue(issueId) : await this.api.voteIssue(issueId);
+            voted ? this.myVotes.delete(issueId) : this.myVotes.add(issueId);
+            this.voteCounts.set(issueId, voteCount);
+            counter.textContent = voteCount;
+            button.textContent = voted ? 'Je soutiens' : 'Retirer mon soutien';
+        } catch (err) {
+            flashbag.error(err.message);
+        }
     }
 
     /**
