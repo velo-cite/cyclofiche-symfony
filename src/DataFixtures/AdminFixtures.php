@@ -3,7 +3,6 @@
 namespace App\DataFixtures;
 
 use App\Entity\Admin\Moderator;
-use App\Entity\Area;
 use App\Entity\IssueCategory;
 use App\Entity\Organisation;
 use App\Entity\User;
