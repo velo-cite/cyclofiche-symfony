@@ -17,10 +17,7 @@ class MenuPrincipal {
         </label>
       </div>
 
-      <label class="flex items-center justify-between py-2 px-3 w-full rounded-lg border text-sm">
-        <span>Stationnement gênant (carte de chaleur)</span>
-        <input id="display-heatmap" type="checkbox" class="h-4 w-4">
-      </label>
+      <a href="/stationnement-genant" class="block text-center text-sm underline hover:text-gray-100">Voir la carte du stationnement gênant</a>
 
       <div class="flex justify-between">
         <button id="btn-my-account" class="font-medium py-2 px-4 rounded-lg rounded-white border hover:bg-gray-100 hover:text-velocite">Mon compte</button>
@@ -31,7 +28,6 @@ class MenuPrincipal {
         this.buttonReport = this.element.querySelector("#btn-signaler-un-probleme");
         this.displaySignalementBtn = this.element.querySelector("#display-signalement");
         this.myAccountBtn = this.element.querySelector("#btn-my-account");
-        this.displayHeatmapInput = this.element.querySelector("#display-heatmap");
     }
 
     show() {
@@ -52,10 +48,6 @@ class MenuPrincipal {
 
     myAccountClick(callback) {
         this.myAccountBtn.addEventListener("click", callback);
-    }
-
-    onHeatmapToggle(callback) {
-        this.displayHeatmapInput.addEventListener("change", () => callback(this.displayHeatmapInput.checked));
     }
 
     toggleDisplaySignalementBtnClick(callback) {

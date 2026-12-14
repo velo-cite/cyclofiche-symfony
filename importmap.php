@@ -20,6 +20,10 @@ return [
         'path' => './assets/issue-page.js',
         'entrypoint' => true,
     ],
+    'heatmap-page' => [
+        'path' => './assets/heatmap-page.js',
+        'entrypoint' => true,
+    ],
     'admin' => [
         'path' => './assets/admin.js',
         'entrypoint' => true,

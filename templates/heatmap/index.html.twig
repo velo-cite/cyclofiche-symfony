@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="{{ path('app_pwa_manifest') }}"/>
+    <meta name="theme-color" content="#00aeef">
+    <title>Stationnement gênant · Cyclofiche Vélo-Cité</title>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    {{ importmap('heatmap-page') }}
+</head>
+<body class="bg-gray-100 text-gray-800 h-screen flex flex-col">
+<header class="bg-velocite text-white">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <a href="{{ path('app_home') }}" class="font-semibold hover:underline whitespace-nowrap">← Retour à la carte</a>
+        <img src="{{ asset('img/cropped-VELO-CITE-2023_couleur-horizontal-1.png') }}" alt="Vélo-Cité" class="h-8 bg-white rounded px-1">
+    </div>
+</header>
+
+<section class="max-w-5xl w-full mx-auto px-4 py-3">
+    <h1 class="text-xl font-bold">Stationnement gênant</h1>
+    <p class="text-sm mt-1">
+        Concentration des voitures garées sur les aménagements cyclables signalées par les cyclistes
+        (<span class="heatmap-count font-semibold">{{ count }}</span> signalement{{ count > 1 ? 's' }}).
+        Ces signalements ne figurent pas sur la carte principale.
+    </p>
+</section>
+
+<div id="heatmap-map" class="flex-1 w-full"></div>
+</body>
+</html>

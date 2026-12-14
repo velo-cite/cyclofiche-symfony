@@ -24,8 +24,6 @@ export class AppController {
             window.dispatchEvent(new CustomEvent("toggleMarkerOfOther"));
         });
 
-        this.menuPrincipal.onHeatmapToggle((visible) => mapManager.toggleHeatmap(visible));
-
         window.addEventListener("issueAdded", (e) => {
             this.hideMenus();
             this.menuPrincipal.show();
