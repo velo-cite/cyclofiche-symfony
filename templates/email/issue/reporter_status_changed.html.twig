@@ -1,0 +1,18 @@
+{% extends 'email/issue/_layout.html.twig' %}
+
+{% block content %}
+    <p>Bonjour {{ issue.firstname }},</p>
+
+    {% if transition == 'to_check' %}
+        <p>Merci pour votre signalement ! Votre cyclofiche <strong>{{ issue.reference }}</strong> a bien été enregistrée.
+            Elle va être relue par un modérateur de Vélo-Cité avant d'être transmise au service compétent.</p>
+    {% else %}
+        <p>Votre cyclofiche <strong>{{ issue.reference }}</strong> vient d'évoluer. Nouveau statut : <strong>{{ issue.stateLabel }}</strong>.</p>
+    {% endif %}
+
+    {% if comment %}
+        <p><strong>Explication :</strong><br>{{ comment|nl2br }}</p>
+    {% endif %}
+
+    <p>Retrouvez vos cyclofiches sur <a href="{{ issue.appUrl }}">{{ issue.appUrl }}</a>.</p>
+{% endblock %}

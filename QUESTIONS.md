@@ -31,3 +31,17 @@ Pour chaque point : l'hypothèse retenue dans le code, et la question à tranche
   ➜ Format exact souhaité (avec ou sans tirets) ? Numéroter plutôt à la validation par Vélo-Cité ?
 - Deux fiches créées exactement en même temps pourraient obtenir le même numéro : l'index unique
   provoque alors une erreur pour la seconde. Acceptable vu le volume ? (sinon : séquence par mois en base)
+
+## Emails
+
+- Destinataires par étape :
+  - nouvelle fiche → le cycliste (accusé de réception), tous les modérateurs, et `NOTIFY_NEW_ISSUE_EMAILS`
+    (par défaut `contact@velo-cite.org`) ;
+  - fiche transmise → **tous** les membres de **toutes** les organisations, et `NOTIFY_TRANSMITTED_ISSUE_EMAILS` ;
+  - fiche refusée → le cycliste uniquement ;
+  - suivi par l'organisation (à l'étude, programmée, résolu...) → le cycliste et le modérateur qui a traité la fiche.
+  ➜ Quelle est l'adresse de « ludo » ? Il suffit de l'ajouter dans `NOTIFY_NEW_ISSUE_EMAILS` (ou `NOTIFY_TRANSMITTED_ISSUE_EMAILS`).
+  ➜ Les « antennes locales » dépendent-elles de la commune de la fiche ? Si oui il faudra rattacher
+    les communes aux antennes (et aux organisations) pour router les mails ; pour l'instant c'est une liste fixe.
+  ➜ Faut-il n'envoyer à l'organisation que si la commune la concerne (Bordeaux Métropole vs Gironde) ?
+- Un email est envoyé par destinataire (pas de liste d'adresses visibles par tous).

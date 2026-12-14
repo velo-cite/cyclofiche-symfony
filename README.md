@@ -18,14 +18,14 @@ Les tâches terminées sont marquées ✅. Les hypothèses et questions en suspe
 - 3 rôles (utilisateurs, modérateurs, modérateurs Bordeaux Métropole)
 - la possibilité de se connecter en simple utilisateur pour consulter ses propres observations
 - un site qui s'adapte à tous les écrans
-- un envoi automatique de mail aux personnes qui doivent intervenir (l'un des 3 rôles en fonction de ce qui vient d'être réalisé)
+- ✅ un envoi automatique de mail aux personnes qui doivent intervenir (l'un des 3 rôles en fonction de ce qui vient d'être réalisé) — fait : `IssueNotifier`
 - des catégories que l'on peut ajouter / supprimer
 
 - pwa (site qui s'installe comme une application) + notification de maj de l'observation.
 
-automatiser envoie de mail à la métropole
-automatiser envoie aux antennes locales
-+ contact@velo-cite.org + ludo
+✅ automatiser envoie de mail à la métropole — fait : à la transmission, tous les membres des organisations
+✅ automatiser envoie aux antennes locales
++ contact@velo-cite.org + ludo — fait : adresses configurables `NOTIFY_NEW_ISSUE_EMAILS` / `NOTIFY_TRANSMITTED_ISSUE_EMAILS` (cf. QUESTIONS.md)
 
 avoir la possibilité d'envoyer 3 photos
 
@@ -48,7 +48,7 @@ Affichage du délai de traitement / temps de (non) réponse ?
 Utilisateur : possibilité de marquer l'observation comme résolue  
 Pour les autres utilisateurs : signaler le traitement effectué (observation de terrain)
 
-Suivi par mail à chaque changement d'état (de la part de VC ou de la métropole) 
+✅ Suivi par mail à chaque changement d'état (de la part de VC ou de la métropole) — fait : mail au cycliste à chaque statut, avec l'explication
 
 Possibilité d'"upvote" de la part d'autre utilisateur·rice
 voir pour éviter les doublons à la saisie ()

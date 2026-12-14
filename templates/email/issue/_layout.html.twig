@@ -1,0 +1,14 @@
+<div style="font-family: Arial, sans-serif; max-width: 600px;">
+    {% block content %}{% endblock %}
+
+    <table style="margin-top: 16px; border-collapse: collapse;">
+        <tr><td style="padding: 2px 8px 2px 0;"><strong>Numéro</strong></td><td>{{ issue.reference }}</td></tr>
+        <tr><td style="padding: 2px 8px 2px 0;"><strong>Statut</strong></td><td>{{ issue.stateLabel }}</td></tr>
+        <tr><td style="padding: 2px 8px 2px 0;"><strong>Catégorie</strong></td><td>{{ issue.category }}</td></tr>
+        <tr><td style="padding: 2px 8px 2px 0;"><strong>Adresse</strong></td><td>{{ issue.address }}, {{ issue.city }}</td></tr>
+        <tr><td style="padding: 2px 8px 2px 0;"><strong>Signalée le</strong></td><td>{{ issue.createdAt }}</td></tr>
+        <tr><td style="padding: 2px 8px 2px 0; vertical-align: top;"><strong>Description</strong></td><td>{{ issue.description|nl2br }}</td></tr>
+    </table>
+
+    <p style="margin-top: 24px; color: #666;">L'équipe Vélo-Cité</p>
+</div>

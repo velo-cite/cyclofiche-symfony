@@ -1,0 +1,12 @@
+{% extends 'email/issue/_layout.html.twig' %}
+
+{% block content %}
+    <p>Bonjour,</p>
+    <p>Vélo-Cité vous transmet la cyclofiche <strong>{{ issue.reference }}</strong>.</p>
+
+    {% if comment %}
+        <p><strong>Message de Vélo-Cité :</strong><br>{{ comment|nl2br }}</p>
+    {% endif %}
+
+    <p><a href="{{ issue.adminUrl }}">Consulter la cyclofiche et indiquer son traitement</a></p>
+{% endblock %}

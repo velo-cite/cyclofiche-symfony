@@ -1,0 +1,12 @@
+{% extends 'email/issue/_layout.html.twig' %}
+
+{% block content %}
+    <p>Bonjour,</p>
+    <p>La cyclofiche <strong>{{ issue.reference }}</strong>, que vous avez modérée, est passée au statut <strong>{{ issue.stateLabel }}</strong>.</p>
+
+    {% if comment %}
+        <p><strong>Explication :</strong><br>{{ comment|nl2br }}</p>
+    {% endif %}
+
+    <p><a href="{{ issue.adminUrl }}">Consulter la cyclofiche</a></p>
+{% endblock %}

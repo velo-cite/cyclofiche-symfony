@@ -1,0 +1,7 @@
+{% extends 'email/issue/_layout.html.twig' %}
+
+{% block content %}
+    <p>Bonjour,</p>
+    <p>Une nouvelle cyclofiche <strong>{{ issue.reference }}</strong> attend d'être modérée.</p>
+    <p><a href="{{ issue.adminUrl }}">Consulter et modérer la cyclofiche</a></p>
+{% endblock %}
