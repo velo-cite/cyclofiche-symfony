@@ -6,6 +6,7 @@ use App\Entity\Admin\Moderator;
 use App\Entity\Admin\OrganisationUser;
 use App\Entity\User;
 use App\Form\ChangePasswordFormType;
+use App\Form\ResetPasswordRequestFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,10 +16,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
+use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
 class ResetPasswordController extends AbstractController
@@ -26,32 +28,77 @@ class ResetPasswordController extends AbstractController
     use ResetPasswordControllerTrait;
 
     public function __construct(
-        private ResetPasswordHelperInterface $resetPasswordHelper,
-        private EntityManagerInterface $entityManager,
-    ) {}
-
-    #[Route('/api/reset-password/request', name: 'api_reset_password_request', methods: ['POST'])]
-    public function request(Request $request, MailerInterface $mailer, TranslatorInterface $translator): JsonResponse
-    {
-        $data = json_decode($request->getContent(), true);
-        $email = $data['email'] ?? null;
-
-        if (!$email) {
-            return $this->json(['error' => 'Email is required'], 400);
-        }
-
-        return $this->processSendingPasswordResetEmail($email, $mailer, $translator);
+        private readonly ResetPasswordHelperInterface $resetPasswordHelper,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly MailerInterface $mailer,
+        private readonly TranslatorInterface $translator,
+    ) {
     }
 
     /**
-     * Validates and process the reset URL that the user clicked in their email.
+     * Demande de réinitialisation depuis l'application (front JS).
      */
-    #[Route('/app/reset-password/reset/{token}', name: 'app_reset_password')]
-    public function reset(Request $request, UserPasswordHasherInterface $passwordHasher, TranslatorInterface $translator, ?string $token = null): Response
+    #[Route('/api/reset-password/request', name: 'api_reset_password_request', methods: ['POST'])]
+    public function request(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $email = is_array($data) ? trim((string) ($data['email'] ?? '')) : '';
+
+        if ('' === $email) {
+            return $this->json(['error' => $this->translator->trans('front.forgotpassword.emailRequired')], 400);
+        }
+
+        $this->sendPasswordResetEmail($email);
+
+        // Ne pas révéler si l'email existe
+        return $this->json(['message' => $this->translator->trans('front.forgotpassword.sent.sentence')]);
+    }
+
+    /**
+     * Demande de réinitialisation via formulaire HTML (modérateurs, membres d'organisation, lien des emails).
+     */
+    #[Route('/reset-password', name: 'app_forgot_password_request', methods: ['GET', 'POST'])]
+    public function requestForm(Request $request): Response
+    {
+        $form = $this->createForm(ResetPasswordRequestFormType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var string $email */
+            $email = $form->get('email')->getData();
+            $resetToken = $this->sendPasswordResetEmail($email);
+
+            // Toujours afficher la même page pour ne pas révéler si l'email existe
+            $this->setTokenObjectInSession($resetToken ?? $this->resetPasswordHelper->generateFakeResetToken());
+
+            return $this->redirectToRoute('app_check_email');
+        }
+
+        return $this->render('reset_password/request.html.twig', [
+            'requestForm' => $form,
+        ]);
+    }
+
+    #[Route('/reset-password/check-email', name: 'app_check_email', methods: ['GET'])]
+    public function checkEmail(): Response
+    {
+        // Génère un faux token si l'utilisateur arrive directement sur la page
+        $resetToken = $this->getTokenObjectFromSession() ?? $this->resetPasswordHelper->generateFakeResetToken();
+
+        return $this->render('reset_password/check_email.html.twig', [
+            'resetToken' => $resetToken,
+        ]);
+    }
+
+    /**
+     * Valide et traite le lien de réinitialisation reçu par email.
+     */
+    #[Route('/app/reset-password/reset/{token}', name: 'app_reset_password', defaults: ['token' => null], methods: ['GET', 'POST'])]
+    public function reset(Request $request, UserPasswordHasherInterface $passwordHasher, ?string $token = null): Response
     {
         if ($token) {
-            // We store the token in session and remove it from the URL, to avoid the URL being
-            // loaded in a browser and potentially leaking the token to 3rd party JavaScript.
+            // On stocke le token en session et on le retire de l'URL pour éviter qu'il ne fuite
+            // vers des scripts tiers.
             $this->storeTokenInSession($token);
 
             return $this->redirectToRoute('app_reset_password');
@@ -63,35 +110,37 @@ class ResetPasswordController extends AbstractController
         }
 
         try {
-            /** @var User $user */
+            /** @var User|Moderator|OrganisationUser $user */
             $user = $this->resetPasswordHelper->validateTokenAndFetchUser($token);
         } catch (ResetPasswordExceptionInterface $e) {
-            $this->addFlash('reset_password_error', sprintf(
+            $this->addFlash('error', sprintf(
                 '%s - %s',
-                $translator->trans(ResetPasswordExceptionInterface::MESSAGE_PROBLEM_VALIDATE, [], 'ResetPasswordBundle'),
-                $translator->trans($e->getReason(), [], 'ResetPasswordBundle')
+                $this->translator->trans(ResetPasswordExceptionInterface::MESSAGE_PROBLEM_VALIDATE, [], 'ResetPasswordBundle'),
+                $this->translator->trans($e->getReason(), [], 'ResetPasswordBundle')
             ));
 
             return $this->redirectToRoute('app_home');
         }
 
-        // The token is valid; allow the user to change their password.
         $form = $this->createForm(ChangePasswordFormType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // A password reset token should be used only once, remove it.
+            // Un token ne doit servir qu'une seule fois
             $this->resetPasswordHelper->removeResetRequest($token);
 
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
-
-            // Encode(hash) the plain password, and set it.
             $user->definePassword($passwordHasher->hashPassword($user, $plainPassword));
             $this->entityManager->flush();
 
-            // The session is cleaned up after the password has been changed.
             $this->cleanSessionAfterReset();
+            $this->addFlash('success', $this->translator->trans('front.forgotpassword.done'));
+
+            // Les modérateurs et membres d'organisation se connectent sur l'admin
+            if ($user instanceof Moderator || $user instanceof OrganisationUser) {
+                return $this->redirectToRoute('admin_login');
+            }
 
             return $this->redirectToRoute('app_home');
         }
@@ -101,35 +150,33 @@ class ResetPasswordController extends AbstractController
         ]);
     }
 
-    private function processSendingPasswordResetEmail(string $emailFormData, MailerInterface $mailer, TranslatorInterface $translator): JsonResponse
+    private function sendPasswordResetEmail(string $emailAddress): ?ResetPasswordToken
     {
-        $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $emailFormData])
-            ?? $this->entityManager->getRepository(Moderator::class)->findOneBy(['email' => $emailFormData])
-            ?? $this->entityManager->getRepository(OrganisationUser::class)->findOneBy(['email' => $emailFormData]);
+        $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $emailAddress])
+            ?? $this->entityManager->getRepository(Moderator::class)->findOneBy(['email' => $emailAddress])
+            ?? $this->entityManager->getRepository(OrganisationUser::class)->findOneBy(['email' => $emailAddress]);
 
-        // Ne pas révéler si l'email existe
-        if (!$user) {
-            return $this->json(['message' => 'Si l\'email existe, un lien de réinitialisation lui a été envoyé']);
+        if (null === $user) {
+            return null;
         }
 
         try {
             $resetToken = $this->resetPasswordHelper->generateResetToken($user);
-        } catch (ResetPasswordExceptionInterface $e) {
-            return $this->json(['message' => 'Si l\'email existe, un lien de réinitialisation lui a été envoyé']);
+        } catch (ResetPasswordExceptionInterface) {
+            // Ex : trop de demandes rapprochées. On ne le signale pas pour ne pas révéler l'existence du compte.
+            return null;
         }
 
-        $email = (new TemplatedEmail())
+        $this->mailer->send((new TemplatedEmail())
             ->from(new Address('no-reply@velo-cite.org', 'Velo-Cité'))
             ->to((string) $user->getEmail())
-            ->subject($translator->trans('front.forgotpassword.email.yourPasswordResetRequest'))
+            ->subject($this->translator->trans('front.forgotpassword.email.yourPasswordResetRequest'))
             ->htmlTemplate('reset_password/email.html.twig')
             ->context([
                 'resetToken' => $resetToken,
             ])
-        ;
+        );
 
-        $mailer->send($email);
-
-        return $this->json(['message' => 'Si l\'email existe, un lien de réinitialisation lui a été envoyé']);
+        return $resetToken;
     }
 }

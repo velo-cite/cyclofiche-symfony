@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'front.forgotpassword.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h2 class="text-xl font-semibold mb-4">{{ 'front.forgotpassword.title'|trans }}</h2>
+
+    <p class="mb-4">{{ 'front.forgotpassword.requestExplanation'|trans }}</p>
+
+    {{ form_start(requestForm, {attr: {class: "space-y-3"}}) }}
+        {{ form_row(requestForm.email, {label: 'front.forgotpassword.email.label', attr: {class: 'input'}}) }}
+        <button class="btn w-full bg-blue-500 hover:bg-blue-600">{{ 'front.forgotpassword.sendPasswordResetEmail'|trans }}</button>
+    {{ form_end(requestForm) }}
+
+    <p class="mt-4"><a class="underline" href="{{ path('app_home') }}">{{ 'front.button.backHome'|trans }}</a></p>
+{% endblock %}

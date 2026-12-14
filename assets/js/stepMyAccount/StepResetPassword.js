@@ -1,38 +1,37 @@
 import singletonFlashBag from "../form/flashbag.js";
 import LoaderManager from "../LoaderManager.js";
 
+/**
+ * Étape "Mot de passe oublié" : envoie un lien de réinitialisation par email.
+ * Le changement de mot de passe se fait ensuite sur la page ouverte depuis ce lien.
+ */
 class StepResetPassword {
     /**
      * @param {ApiClient} api
-     * @param {Function} callbackOnSuccess
+     * @param {Function} callbackOnSuccess appelée une fois le lien envoyé
+     * @param {Function} callbackOnBack appelée quand l'utilisateur revient en arrière
      */
-    constructor(api, callbackOnSuccess) {
+    constructor(api, callbackOnSuccess, callbackOnBack) {
         this.api = api;
         this.callbackOnSuccess = callbackOnSuccess;
+        this.callbackOnBack = callbackOnBack;
 
         this.element = document.createElement("div");
         this.element.classList.add("step");
 
         this.element.innerHTML = `
             <h2 class="text-xl font-semibold mb-4">Réinitialisation du mot de passe</h2>
+            <p class="mb-4">Saisissez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.</p>
 
             <form id="resetRequestForm" class="space-y-3">
-                <input name="email" type="email" placeholder="Votre email" class="input" />
-                <button type="button" id="sendResetLink" class="btn w-full bg-blue-500 hover:bg-blue-600">Envoyer le lien</button>
+                <input name="email" type="email" placeholder="Votre email" class="input" autocomplete="email" />
+                <button type="submit" id="sendResetLink" class="btn w-full bg-blue-500 hover:bg-blue-600">Envoyer le lien</button>
+                <button type="button" id="backToLogin" class="underline">Retour</button>
             </form>
-
-<!--            <div id="resetConfirmForm" class="space-y-3 hidden">-->
-<!--                <input name="token" type="text" placeholder="Token reçu par email" class="input" />-->
-<!--                <input name="password" type="password" placeholder="Nouveau mot de passe" class="input" />-->
-<!--                <input name="passwordRepeated" type="password" placeholder="Répétez le mot de passe" class="input" />-->
-<!--                <button type="button" id="confirmReset" class="btn w-full bg-green-600 hover:bg-green-700">Confirmer</button>-->
-<!--            </div>-->
         `;
 
         this.resetRequestForm = this.element.querySelector("#resetRequestForm");
-        // this.resetConfirmForm = this.element.querySelector("#resetConfirmForm");
-        this.sendResetLinkBtn = this.element.querySelector("#sendResetLink");
-        // this.confirmResetBtn = this.element.querySelector("#confirmReset");
+        this.backBtn = this.element.querySelector("#backToLogin");
 
         this.flashbag = singletonFlashBag.getInstance();
         this.loader = new LoaderManager("Traitement en cours...");
@@ -42,7 +41,9 @@ class StepResetPassword {
     }
 
     _bindEvents() {
-        this.sendResetLinkBtn.addEventListener("click", async () => {
+        this.resetRequestForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
             const email = this.resetRequestForm.querySelector("[name='email']").value.trim();
             if (!email) {
                 this.flashbag.error("Veuillez saisir un email");
@@ -53,9 +54,9 @@ class StepResetPassword {
             try {
                 const data = await this.api.requestPasswordReset(email);
                 this.flashbag.success(data.message || "Si l'email existe, un lien a été envoyé");
-                this.callbackOnSuccess();
                 this.reset();
-                // this.resetConfirmForm.classList.remove("hidden");
+                this.hide();
+                this.callbackOnSuccess();
             } catch (err) {
                 this.flashbag.error(err.message || "Erreur lors de l'envoi du lien");
             } finally {
@@ -63,35 +64,11 @@ class StepResetPassword {
             }
         });
 
-        // this.confirmResetBtn.addEventListener("click", async () => {
-        //     const token = this.resetConfirmForm.querySelector("[name='token']").value.trim();
-        //     const password = this.resetConfirmForm.querySelector("[name='password']").value.trim();
-        //     const passwordRepeated = this.resetConfirmForm.querySelector("[name='passwordRepeated']").value.trim();
-        //
-        //     if (!token || !password || !passwordRepeated) {
-        //         this.flashbag.error("Tous les champs sont obligatoires");
-        //         return;
-        //     }
-        //     if (password.length < 7) {
-        //         this.flashbag.error("Mot de passe trop court");
-        //         return;
-        //     }
-        //     if (password !== passwordRepeated) {
-        //         this.flashbag.error("Les mots de passe ne correspondent pas");
-        //         return;
-        //     }
-        //
-        //     this.loader.show();
-        //     try {
-        //         const data = await this.api.confirmPasswordReset(token, password);
-        //         this.flashbag.success(data.message || "Mot de passe modifié avec succès");
-        //         this.callbackOnSuccess();
-        //     } catch (err) {
-        //         this.flashbag.error(err.message || "Erreur lors de la réinitialisation");
-        //     } finally {
-        //         this.loader.hide();
-        //     }
-        // });
+        this.backBtn.addEventListener("click", () => {
+            this.reset();
+            this.hide();
+            this.callbackOnBack();
+        });
     }
 
     getDOM() {

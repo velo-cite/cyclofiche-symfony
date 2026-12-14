@@ -36,6 +36,8 @@ front:
     repeatpassword: 'Répétez le mot de passe'
     requestExplanation: 'Saisissez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.'
     sendPasswordResetEmail: "Envoyer l'email de réinitialisation"
+    emailRequired: "Veuillez saisir votre adresse email."
+    done: 'Votre mot de passe a bien été modifié. Vous pouvez maintenant vous connecter.'
     sent:
       sentence: "Si un compte correspondant à votre adresse e-mail existe, un e-mail contenant un lien que vous pouvez utiliser pour réinitialiser votre mot de passe vient d'être envoyé."
       expirationSentence: "Ce lien expirera dans"
@@ -45,5 +47,10 @@ front:
       yourPasswordResetRequest: 'Votre demande de réinitialisation de mot de passe'
       followLinkSentence: "Pour réinitialiser votre mot de passe, veuillez consulter le lien suivant"
       expirationSentence: 'Ce lien expirera dans'
+      label: 'Adresse email'
+      hello: 'Bonjour,'
+      ignoreSentence: "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email."
+      signature: "L'équipe Vélo-Cité"
   button:
     save: 'Enregistrer'
+    backHome: "Retour à l'accueil"

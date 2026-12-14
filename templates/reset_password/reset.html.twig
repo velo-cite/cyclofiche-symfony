@@ -8,7 +8,9 @@
     <div class="mb-4">
     {{ form_start(resetForm, {attr: {class: "mt-6 space-y-3"}}) }}
         {{ form_row(resetForm.plainPassword) }}
-        <button class="btn btn-primary">{{ 'front.button.save'|trans }}</button>
+        <button class="btn w-full bg-blue-500 hover:bg-blue-600">{{ 'front.button.save'|trans }}</button>
     {{ form_end(resetForm) }}
     </div>
+
+    <p><a class="underline" href="{{ path('app_home') }}">{{ 'front.button.backHome'|trans }}</a></p>
 {% endblock %}

@@ -28,7 +28,14 @@ class MenuMyAccount {
 
         this.btnConnexion = this.element.querySelector("#btn-connexion");
         this.btnDeconnexion = this.element.querySelector("#btn-deconnexion");
-        this.stepResetPassword = new StepResetPassword(this.api, () => {});
+        this.stepResetPassword = new StepResetPassword(
+            this.api,
+            () => {
+                this.comeBackToPrincipalMenuCallback();
+                this.reset();
+            },
+            () => this.stepLoginOrSignIn.show(),
+        );
         this.element.appendChild(this.stepResetPassword.getDOM());
         this.stepLoginOrSignIn = new StepLoginOrSignIn(this.api, this.stepResetPassword, () => {
             this.comeBackToPrincipalMenuCallback();
@@ -86,6 +93,8 @@ class MenuMyAccount {
     }
 
     reset() {
+        this.stepResetPassword.hide();
+        this.stepResetPassword.reset();
         this.showMenu();
         this.initOrRefreshConnection();
     }

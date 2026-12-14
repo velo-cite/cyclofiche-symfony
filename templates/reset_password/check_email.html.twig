@@ -1,11 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Password Reset Email Sent{% endblock %}
+{% block title %}{{ 'front.forgotpassword.title'|trans }}{% endblock %}
 
 {% block body %}
-    <p>
+    <h2 class="text-xl font-semibold mb-4">{{ 'front.forgotpassword.title'|trans }}</h2>
+    <p class="mb-4">
         {{ 'front.forgotpassword.sent.sentence'|trans }}<br>
-        {{ 'front.forgotpassword.sent.expirationSentence'|trans }}  {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+        {{ 'front.forgotpassword.sent.expirationSentence'|trans }} {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
     </p>
-    <p>{{ 'front.forgotpassword.sent.notReceivedSentence'|trans }} <a href="{{ path('app_forgot_password_request') }}">{{ 'front.forgotpassword.sent.tryAgain'|trans }}</a>.</p>
+    <p>{{ 'front.forgotpassword.sent.notReceivedSentence'|trans }} <a class="underline" href="{{ path('app_forgot_password_request') }}">{{ 'front.forgotpassword.sent.tryAgain'|trans }}</a>.</p>
+
+    <p class="mt-4"><a class="underline" href="{{ path('app_home') }}">{{ 'front.button.backHome'|trans }}</a></p>
 {% endblock %}
